@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>毎朝のふりかえりを回す手順 | AI | Wiki</title>
+<meta name="wiki:domain" content="ai">
+<meta name="wiki:type" content="howto">
+<meta name="wiki:layout" content="scroll">
+<meta name="wiki:version" content="2">
+<meta name="wiki:updated" content="2026-12-02">
+<link rel="stylesheet" href="../../../assets/wiki.css">
+<script src="../../../assets/wiki.js" defer></script>
+</head>
+<body>
+<article class="wk-article">
+
+<header id="cover">
+  <p class="eyebrow">設計・手順 ／ AI ／ 見本ページ</p>
+  <h1 id="title">毎朝のふりかえりを回す手順</h1>
+  <p class="lead">前日の記録をエージェントに読ませ、「終わったこと」と「持ち越すこと」に分けて、今日やることを3つに絞る。5分で終わる、毎朝の小さなループにする。</p>
+</header>
+
+<section id="overview">
+  <h2 id="overview-title">概要</h2>
+  <p>ふりかえり（やったことを読み返し、次にやることを決める作業）は、夜より朝のほうが続きやすい。前日の記録が手元にあり、頭がまだ今日の予定でいっぱいになっていないからだ。</p>
+  <p>この手順では、読み返しと仕分けをエージェントに任せる。人が決めるのは、最後の「今日の3つ」だけにする。</p>
+
+  <div class="callout point">
+    <p class="callout-title">要点</p>
+    <ul>
+      <li>入力は前日の記録だけ。新しい調べものは足さない</li>
+      <li>エージェントは仕分けまで。今日の3つは人が決める</li>
+      <li>結果は記録に1行残し、翌朝の入力にする</li>
+    </ul>
+  </div>
+
+  <h3 id="overview-terms">この手順で使う言葉</h3>
+  <dl class="terms">
+    <dt>持ち越し</dt>
+    <dd>前日に終わらなかった項目。今日の候補に戻す</dd>
+    <dt>記録</dt>
+    <dd>1日の終わりに1行ずつ残したメモ。入力はこれだけ</dd>
+  </dl>
+</section>
+
+<section id="when">
+  <h2 id="when-title">向く場面</h2>
+  <p>毎日、似た種類の仕事をしていて、前日の続きから始めたい人に向く。逆に、毎日ばらばらの仕事を受ける人は、週に1回のふりかえりのほうが合う。</p>
+
+  <div class="table-wrap">
+    <table id="freq-compare" class="compare">
+      <caption>表1 ふりかえりの頻度による違い</caption>
+      <thead>
+        <tr><th scope="col">観点</th><th scope="col">毎朝（この手順）</th><th scope="col">週に1回</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">かかる時間</th><td>5分</td><td>30分</td></tr>
+        <tr><th scope="row">気づく速さ</th><td>翌日には気づく</td><td>最大6日遅れる</td></tr>
+        <tr><th scope="row">向く仕事</th><td>前日の続きが多い</td><td>毎日ばらばら</td></tr>
+        <tr><th scope="row">続けやすさ</th><td>習慣にすれば楽</td><td>忘れやすい</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><span class="mine">（私の考え）</span>最初の2週間は毎朝で試し、続かなければ週1回に切り替えるのがよいと思う。続かない手順は、正しくても意味がない。</p>
+</section>
+
+<section id="flow">
+  <h2 id="flow-title">全体の流れ</h2>
+  <p>朝の5分を、6つの箱に分ける。「終わったか」の判定だけが分かれ道で、どちらに進んでも今日の3つを決める動きに合流する。</p>
+
+  <figure id="flow-figure" class="figure">
+    <img src="flow.svg" alt="記録を集める、昨日を読み返す、終わったかを判定する。終わったなら完了にし、終わっていないなら持ち越す。どちらも今日の3つを決めて、記録に残す流れ">
+    <figcaption>図1 毎朝のふりかえりの流れ（左から右へ進む）</figcaption>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2 id="steps-title">各手順</h2>
+
+  <h3 id="step-collect">1. 前日の記録を集める</h3>
+  <p>記録のファイルを、エージェントに渡す。渡すのは昨日の分だけにする。古い記録まで渡すと、読み返しが長くなり、今日の3つがぼやける。</p>
+
+  <h3 id="step-sort">2. 読み返して仕分ける</h3>
+  <p>エージェントに、各項目を「終わった」「終わっていない」「判断がつかない」の3つに分けさせる。出力の形は、次のように決めておく。</p>
+  <blockquote class="quote">
+    <p>終わった：週報の下書きを送った。終わっていない：見積もりの確認（返事待ち）。判断がつかない：資料の整理。</p>
+    <footer>— <cite>出力の例（架空の記録から）</cite></footer>
+  </blockquote>
+
+  <h3 id="step-judge">3. 次の動きを決める</h3>
+  <p>仕分けの結果ごとに、次の動きを決めておく。迷う時間を朝に使わないためだ。</p>
+  <div class="table-wrap">
+    <table id="judge-table" class="decision">
+      <caption>表2 仕分けの結果と次の動き</caption>
+      <thead>
+        <tr><th scope="col">条件</th><th scope="col">次の動き</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>終わった</td><td class="next">完了にして、今日の候補から外す</td></tr>
+        <tr><td>終わっていない（待ちがない）</td><td class="next">持ち越して、今日の候補に入れる</td></tr>
+        <tr><td>終わっていない（返事待ち）</td><td class="next">持ち越すが、候補には入れず、催促の1行だけ足す</td></tr>
+        <tr><td>判断がつかない</td><td class="next">人が10秒で決める。決まらなければ捨てる</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="step-decide">4. 今日の3つを決めて残す</h3>
+  <p>候補の中から、人が3つを選ぶ。選んだ3つと、持ち越した数を、記録に1行で残す。この1行が、明日の朝の入力になる。</p>
+
+  <div class="callout caution">
+    <p class="callout-title">注意</p>
+    <p>4つ以上を選ばない。3つに絞れない日は、「絞れなかった」と書いて、最初の1つだけに取りかかる。</p>
+  </div>
+</section>
+
+<section id="pitfalls">
+  <h2 id="pitfalls-title">よくある失敗</h2>
+  <ul>
+    <li><b>記録が長すぎる。</b>1日1行にして、後から足さない</li>
+    <li><b>エージェントに3つまで決めさせる。</b>仕分けまでにして、選ぶのは人がやる</li>
+    <li><b>終わらなかった理由を毎朝掘り下げる。</b>理由は週に1回まとめて見る</li>
+  </ul>
+  <p class="is-mine"><span class="mine">（私の考え）</span>いちばん多い失敗は、手順が重くなって3日で止まることだと思う。重くなったら、まず項目を減らす。</p>
+</section>
+
+<section id="sources">
+  <h2 id="sources-title">出典</h2>
+  <p>このページは、Wiki の見た目と部品を確かめるための見本で、内容は架空。図は D2 で作った。</p>
+  <ul class="sources">
+    <li><a href="https://d2lang.com">D2（図を文章から作る道具）</a></li>
+  </ul>
+</section>
+
+<section id="changelog">
+  <h2 id="changelog-title">変更の履歴</h2>
+  <ol class="changelog">
+    <li><b>第2版</b> 2026-12-02：流れ図を D2 で作り直した（6つの箱にまとめた）</li>
+    <li><b>第1版</b> 2026-12-01：見本として作成</li>
+  </ol>
+</section>
+
+</article>
+</body>
+</html>
