@@ -125,8 +125,8 @@
 
   article.parentNode.insertBefore(app, article);
   area.appendChild(article);
+  area.appendChild(slidenav);               // 操作はスライドの枠のすぐ下に置く
   main.appendChild(area);
-  main.appendChild(slidenav);
   body.appendChild(left);
   body.appendChild(main);
   body.appendChild(right);
@@ -327,6 +327,7 @@
     var cs = getComputedStyle(area);
     var W = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var H = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    H -= slidenav.offsetHeight + (parseFloat(cs.rowGap) || 0);   // 下の操作の分を空ける
     if (W <= 0 || H <= 0) return;
     var sw = W, sh = W * 9 / 16;
     if (sh > H) { sh = H; sw = H * 16 / 9; }
