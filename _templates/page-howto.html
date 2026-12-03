@@ -13,6 +13,8 @@
   - section の id は節の名前（overview など）、その h2 の id は「節の id-title」にする
   - パスは相対パス。このファイルは <分野>/<ページ>/ にあるので、assets へは ../../assets/
   - 作業スペースの report/<ページ>/index.html として書くときは、作業スペースのルートで ln -s ~/Documents/wiki/assets assets を一度実行する
+  - 本文で出典を示すときは、文の後ろに <span class="src">{短い出典名}</span> を置く。出典の節でも同じ名前を使う
+  - 確かめ方：リポジトリのルートで python3 -m http.server 8765 を実行する。使用中なら別の番号（例 8766）にする。http://localhost:<番号>/ から開く
   - 版を上げるときは、wiki:version と wiki:updated、toc.json、変更の履歴の3か所をそろえる
 -->
 <html lang="ja">
@@ -148,7 +150,7 @@
 <section id="sources">
   <h2 id="sources-title">出典</h2>
   <ul class="sources">
-    <li><a href="{URL}">{出典の名前}</a>（{時点。例：2026-12 時点}）</li>
+    <li><span class="src">{短い出典名}</span><a href="{URL}">{出典の題名}</a>（{時点。例：2026-12 時点}）</li>
   </ul>
 </section>
 

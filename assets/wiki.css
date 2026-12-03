@@ -175,7 +175,9 @@ html.wk-slides, html.wk-slides body { height: 100%; overflow: hidden; }
 .wk-side a[aria-current] { color: var(--accent-strong); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
 .wk-side ul ul { margin-left: .75rem; }
 .wk-side ul ul a { font-size: .82rem; padding-top: .2rem; padding-bottom: .2rem; }
-.wk-side .num { display: inline-block; min-width: 1.5em; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* スライドの一覧：番号は固定幅の欄にして右に揃え、題名とのあいだを空ける。長い題名は題名の欄で折り返す */
+.wk-side a[data-index] { display: flex; align-items: baseline; gap: .75em; }
+.wk-side .num { flex: 0 0 1.5em; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .wk-backdrop { display: none; }
 
@@ -218,6 +220,11 @@ body > .wk-article { padding-left: 1.25rem; padding-right: 1.25rem; }   /* JS �
 /* （私の考え）のラベル。出典のある事実と、書き手の見方を分ける */
 .mine { display: inline-block; margin-right: .35em; padding: 0 .55em; border-radius: 999px; background: var(--mine-soft); color: var(--mine); font-size: .8em; font-weight: 700; line-height: 1.7; letter-spacing: .02em; vertical-align: .05em; white-space: nowrap; }
 p.is-mine, .is-mine > p { padding-left: 1rem; border-left: 3px solid var(--mine); }
+
+/* 出典名のラベル。文の後ろや出典の節で使う。名前の途中で折り返さず、入らないときはラベルごと次の行に送る */
+.src { display: inline-block; max-width: 100%; padding: 0 .5em; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--text-muted); font-family: var(--font-body); font-size: .75em; font-weight: 400; line-height: 1.6; letter-spacing: .02em; vertical-align: .08em; }
+/* 出典の節（スライドは s-note）で行の先頭に置くラベルは、題名とのあいだを空ける */
+ul.sources .src:first-child, .s-note li > .src:first-child { margin-right: .6em; }
 
 /* 用語。初出の語に <dfn>、まとめるときは <dl class="terms"> */
 dfn { font-style: normal; font-weight: 700; background: linear-gradient(transparent 62%, var(--accent-soft) 62%); }
@@ -317,7 +324,12 @@ ul.sources { padding-left: 1.2rem; }
 .wk-app.is-slides .wk-slide figure.figure picture { display: block; position: absolute; inset: 0; }
 .wk-app.is-slides .wk-slide figure.figure img { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; object-fit: contain; }
 .wk-app.is-slides .wk-slide figure.figure figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.wk-app.is-slides .wk-slide figure.figure:has(.wk-zoomable)::after { content: "⤢ 拡大"; position: absolute; right: 0; bottom: 0; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font-family: var(--font-body); font-size: 12px; pointer-events: none; }
+/* 「拡大」の印は図の外の右下に置く。図の下に印の分の余白（--zoom-gap）を空けて、中身に重ねない */
+.wk-app.is-slides .wk-slide figure.figure:has(.wk-zoomable) { --zoom-gap: 22px; }
+.wk-app.is-slides .wk-slide figure.figure:has(.wk-zoomable) picture { bottom: var(--zoom-gap); }
+.wk-app.is-slides .wk-slide figure.figure > img.wk-zoomable { height: calc(100% - var(--zoom-gap)); }
+.wk-app.is-slides .wk-slide figure.figure:has(> svg.wk-zoomable) { padding-bottom: var(--zoom-gap); }
+.wk-app.is-slides .wk-slide figure.figure:has(.wk-zoomable)::after { content: "⤢ 拡大"; position: absolute; right: 0; bottom: 0; line-height: 18px; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font-family: var(--font-body); font-size: 12px; pointer-events: none; }
 
 /* 手書き風の囲み */
 .wk-app.is-slides .sketch-frame, .wk-app.is-slides .s-compare .col { border: 3px solid var(--mk-ink); border-radius: 250px 14px 220px 14px / 14px 220px 14px 250px; }
@@ -451,6 +463,12 @@ ul.sources { padding-left: 1.2rem; }
   dl.terms { grid-template-columns: 1fr; gap: .1rem; }
   dl.terms dd { margin-bottom: .6rem; }
   th, td { padding: .5rem .7rem; }
+  /* 比較表は、列の最小幅と見出しの改行禁止を外して、3〜4列が画面に入るようにする。
+     それでも入らないとき（列が多い、長い英単語）は .table-wrap の中を横にスクロールする */
+  .wk-article table.compare th, .wk-article table.compare td { min-width: 0; padding: .45rem .5rem; font-size: .9em; line-height: 1.6; }
+  .wk-article table.compare thead th { white-space: normal; font-size: .82em; vertical-align: bottom; }
+  .wk-article table.compare tbody th { min-width: 4.5em; }
+  .wk-article table.compare caption { padding-left: .5rem; padding-right: .5rem; }
   table.decision td:first-child { width: auto; min-width: 9rem; }
   .wk-app.is-slides .wk-stagearea { padding: .6rem; }
 

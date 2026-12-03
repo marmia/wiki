@@ -14,6 +14,8 @@
   - 右の題名の一覧は h2 から作られる。どの枚にも h2 を付ける（表紙は h1）
   - 作業スペースの report/<ページ>/index.html として書くときは、作業スペースのルートで ln -s ~/Documents/wiki/assets assets を一度実行する
   - 出典（id="sources"）と変更の履歴（id="changelog"）の枚は必須
+  - 本文で出典を示すときは、文の後ろに <span class="src">{短い出典名}</span> を置く。出典の節でも同じ名前を使う
+  - 確かめ方：リポジトリのルートで python3 -m http.server 8765 を実行する。使用中なら別の番号（例 8766）にする。http://localhost:<番号>/ から開く
   - 版を上げるときは、wiki:version と wiki:updated、toc.json、変更の履歴の3か所をそろえる
 
   1枚の型（section の class）と、書く量の目安
@@ -126,7 +128,7 @@
 <section id="sources" class="s-note">
   <h2 id="sources-title">出典</h2>
   <ul>
-    <li><a href="{URL}">{出典の名前}</a>（{時点}）</li>
+    <li><span class="src">{短い出典名}</span><a href="{URL}">{出典の題名}</a>（{時点}）</li>
   </ul>
 </section>
 

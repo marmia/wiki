@@ -1,6 +1,13 @@
 # Wiki
 
-オーナー用の HTML の Wiki。素の HTML・CSS・JS で、サイトのビルドは無い。公開先：https://marmia.github.io/wiki/ （2026-12 時点）
+オーナー用の HTML の Wiki。素の HTML・CSS・JS で、サイトのビルドは無い。
+
+## 公開の方針
+
+- リポジトリは非公開の GitHub リポジトリにする
+- 公開先は Cloudflare Pages にする予定
+- 見る人は、Cloudflare Access（Cloudflare のログインの関所）でオーナーだけに絞る
+- 非公開への切り替えは、Cloudflare Pages の設定と一緒に行う。それまで、このリポジトリは公開されている（2026-12 時点）
 
 ## 役割
 
@@ -55,11 +62,29 @@ ln -s ~/Documents/wiki/assets assets
 ```
 
 - ブラウザでファイルを直接開いて確認できる。分野の目次は出ず、パンくずの「Wiki」と「分野」のリンクは開けない（Wiki に置くと効く）
-- グラレコ風の図を作る道具の準備（`npm install`）は、`~/Documents/wiki/assets/sketch` で一度だけ行う
+- 図を作る道具は、下の「作業スペースで図を作る」を参照
+
+### 作業スペースで図を作る
+
+最初に1回だけ、道具の依存パッケージを入れる。フォントの取得も最初に1回だけ行う（`assets/sketch/README.md`）。
+
+```sh
+cd ~/Documents/wiki/assets/sketch && npm ci
+```
+
+以後は、作業スペースのルート（上の `assets` のリンクがある場所）で実行する。
+
+```sh
+node assets/sketch/build.mjs report/<ページ>/figures.mjs   # グラレコ風の図
+assets/d2/build.sh report/<ページ>/flow.d2                 # D2 の図
+```
+
+- `report/<ページ>/figures.mjs` からは `import { sketch } from '../../assets/sketch/sketch.mjs';` で読む。Wiki の `<分野>/<ページ>/` に移しても、同じ書き方で動く
+- `node_modules` は `~/Documents/wiki/assets/sketch` にだけ置く。コミットしない（`.gitignore` に入っている）
 
 ## 確認する
 
-リポジトリのルートで `python3 -m http.server 8765` を実行し、http://localhost:8765/ を開く。一覧と左の目次は `toc.json` などを読むので、ファイルを直接開くと出ない。
+リポジトリのルートで `python3 -m http.server 8765` を実行する。使用中なら別の番号（例 8766）にする。http://localhost:8765/ （番号を変えたときはその番号）を開く。一覧と左の目次は `toc.json` などを読むので、ファイルを直接開くと出ない。
 
 - CSS や JS を直した後は、強制再読み込み（⌘⇧R）をする
 - スマホ幅は、Chrome の開発者ツール（⌘⌥I）の端末表示（⌘⇧M）で、幅 390 にして見る
@@ -70,7 +95,9 @@ ln -s ~/Documents/wiki/assets assets
 - 版を上げるときは、ページの `wiki:version` と `wiki:updated`、`toc.json`、ページの「変更の履歴」をそろえる
 - コミットメッセージは `docs(<分野>): <題名> 第<版>版`。それ以外の変更は `接頭辞: 日本語の要約`
 
-## 載せてはいけないもの（公開リポジトリのため）
+## 載せてはいけないもの
+
+見る人はオーナーだけにするが、設定の誤りで外に出ても困らないようにする。
 
 - 個人情報、メールアドレス、トークン・パスワードなどの秘密
 - 非公開の仕事や他人の情報
