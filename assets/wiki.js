@@ -144,7 +144,7 @@
         console.warn('[wiki] ' + file + ' を読めません', e);
         if (isDomain) app.classList.add('no-left');
         list.textContent = '';
-        list.appendChild(el('p', 'wk-note', file + ' を読めないので、一覧を出せません。ファイルを直接開いているときは、リポジトリのルートで python3 -m http.server 8765 を実行して、http://localhost:8765/ から開いてください。'));
+        list.appendChild(el('p', 'wk-note', file + ' を読めないので、一覧を出せません。ファイルを直接開いているときは、リポジトリのルートで python3 -m http.server 8765 を実行して（使用中なら別の番号。例：8766）、http://localhost:<番号>/ から開いてください。'));
       });
 
     function renderDomain(toc) {

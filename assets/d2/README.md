@@ -8,7 +8,7 @@
 4. ページに `<figure id="..." class="figure"><img src="flow.svg" alt="..."><figcaption>図1 ...</figcaption></figure>` と書く
 5. ブラウザで見て、文字の大きさ・余白・線の重なりを確かめる
 
-- `theme.d2`：色（ライトとダーク）と文字の大きさ。`assets/wiki.css` の色に合わせてある。`build.sh` が各図の前につなげる
+- `theme.d2`：色（ライトとダーク）と文字の大きさ、箱の間隔。`assets/wiki.css` の色に合わせてある。`build.sh` が各図の前につなげる
 - 箱は `{class: step}`、分かれ道は `{class: choice; shape: diamond}` を付ける
 - `build.sh` は、D2 が埋め込む英字だけのフォントを外し、Wiki と同じ日本語のフォントで描かせる
 - ダーク表示は SVG の中の `prefers-color-scheme` で切り替わる（`<img>` で読んでも効く）

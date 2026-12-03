@@ -5,13 +5,15 @@
 ## 準備（最初の1回）
 
 ```sh
-cd assets/sketch && npm install        # roughjs と subset-font（版は package.json で固定）
+cd ~/Documents/wiki/assets/sketch && npm ci   # roughjs と subset-font（版は package-lock.json で固定）。node_modules はコミットしない
 mkdir -p ~/.cache/wiki-fonts && cd ~/.cache/wiki-fonts
 base=https://raw.githubusercontent.com/google/fonts/main/ofl/kleeone
 curl -sSfLO $base/KleeOne-Regular.ttf -O $base/KleeOne-SemiBold.ttf -O $base/OFL.txt   # 約18MB、SIL OFL
 ```
 
 ## 作る
+
+Wiki のリポジトリのルートか、作業スペースのルート（`ln -s ~/Documents/wiki/assets assets` をした場所）で実行する。
 
 1. ページのフォルダーに `figures.mjs` を書く（見本：`_samples/ai/sample-slides/figures.mjs`）
 2. `node assets/sketch/build.mjs <ページのフォルダー>/figures.mjs`
