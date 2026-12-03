@@ -321,7 +321,10 @@
   prevBtn.addEventListener('click', function () { go(cur - 1); });
   nextBtn.addEventListener('click', function () { go(cur + 1); });
 
-  /* 画面の空きに、16:9 の1枚を収める。内側は --dw × --dh のデザイン寸法で組み、--scale で縮める */
+  /* 画面の空きに1枚を収める。
+     PC など：16:9 の箱。内側は --dw × --dh のデザイン寸法で組み、--scale で縮める。
+     スマホ幅（600px 以下）：空きいっぱいの縦長の箱。縮めずに組む */
+  var phone = window.matchMedia('(max-width: 600px)');   // wiki.css の区切りと合わせる
   function fit() {
     if (mode !== 'slides') return;
     var cs = getComputedStyle(area);
@@ -329,19 +332,22 @@
     var H = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     H -= slidenav.offsetHeight + (parseFloat(cs.rowGap) || 0);   // 下の操作の分を空ける
     if (W <= 0 || H <= 0) return;
-    var sw = W, sh = W * 9 / 16;
-    if (sh > H) { sh = H; sw = H * 16 / 9; }
+    var sw = W, sh = H;
+    if (!phone.matches) {
+      sh = W * 9 / 16;
+      if (sh > H) { sh = H; sw = H * 16 / 9; }
+    }
     sw = Math.floor(sw); sh = Math.floor(sh);
     var iw = sw - 2, ih = sh - 2;             // 枠線 1px ずつを引いた中身
-    var narrow = iw < 600;                    // スマホ：縮めすぎると読めないので、縮め方をゆるめる
-    var dw = Math.min(1280, Math.round(iw * (narrow ? 1.2 : 1.5)));
+    var narrow = iw < 600;                    // 箱が小さいときは、縮め方をゆるめる
+    var dw = phone.matches ? iw : Math.min(1280, Math.round(iw * (narrow ? 1.2 : 1.5)));
     var scale = iw / dw;
     article.style.width = sw + 'px';
     article.style.height = sh + 'px';
     article.style.setProperty('--dw', dw + 'px');
     article.style.setProperty('--dh', (ih / scale) + 'px');
     article.style.setProperty('--scale', String(scale));
-    article.style.setProperty('--sfs', (dw >= 1000 ? 20 : narrow ? 17 : 18) + 'px');
+    article.style.setProperty('--sfs', (phone.matches ? 16 : dw >= 1000 ? 20 : narrow ? 17 : 18) + 'px');
     article.classList.toggle('is-narrow', narrow);
   }
   window.addEventListener('resize', fit);
