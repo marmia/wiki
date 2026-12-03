@@ -8,7 +8,9 @@
     - 上部：パンくず、版の表示
     - スマホ：左右をドロワーで引き出す
     - 図（figure の中の img と svg）：タップかクリックで画面いっぱいに拡大する
-    - TOP のページ（data-wiki-index="top" / "domain"）：domains.json / toc.json から一覧を描く
+    - TOP のページ（data-wiki-index="top" / "domain"）
+      Wiki の TOP は domains.json から分野の一覧を描く
+      分野の TOP は左に分野の目次（個別ページと同じもの）、右に toc.json の updated が新しい5件を描く
   読めないもの（toc.json など）があっても、本文は動く。
 */
 (function () {
@@ -42,6 +44,56 @@
 
   if (!article) { buildIndex(indexPage); return; }
 
+  /* ---------- 左の目次とドロワー（個別ページと分野の TOP で使う） ---------- */
+  function makeLeft() {
+    var button = el('button', 'wk-btn wk-menu-btn', '☰ 分野');
+    button.type = 'button';
+    var nav = el('nav', 'wk-side wk-left');
+    nav.setAttribute('aria-label', '分野の目次');
+    return { button: button, nav: nav };
+  }
+  function makeBackdrop() {
+    var b = el('button', 'wk-backdrop');
+    b.type = 'button';
+    b.setAttribute('aria-label', '閉じる');
+    return b;
+  }
+  // base は、このページから分野のフォルダーへの相対パス（個別ページは '../'、分野の TOP は ''）
+  function renderToc(nav, toc, base, current) {
+    nav.textContent = '';
+    var title = el('p', 'panel-title');
+    title.appendChild(link(base + 'index.html', toc.title || toc.domain || '分野'));
+    nav.appendChild(title);
+    (toc.groups || []).forEach(function (g) {
+      nav.appendChild(el('p', 'group-title', g.title));
+      var ul = el('ul');
+      (g.pages || []).forEach(function (p) {
+        var li = el('li');
+        var a = link(base + encodeURIComponent(p.slug) + '/', p.title);
+        if (p.slug === current) a.setAttribute('aria-current', 'page');
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      nav.appendChild(ul);
+    });
+    var cur = nav.querySelector('[aria-current]');
+    if (cur) keepVisible(nav, cur);
+  }
+  function keepVisible(container, node) {
+    var c = container.getBoundingClientRect();
+    var n = node.getBoundingClientRect();
+    if (n.top < c.top + 40) container.scrollTop -= (c.top + 40 - n.top);
+    else if (n.bottom > c.bottom - 40) container.scrollTop += (n.bottom - c.bottom + 40);
+  }
+  function closeDrawers(app) { app.classList.remove('open-left', 'open-right'); }
+  function bindDrawer(app, button, side) {      // side は 'open-left' か 'open-right'
+    button.addEventListener('click', function () {
+      var open = !app.classList.contains(side);
+      closeDrawers(app);
+      if (open) app.classList.add(side);
+    });
+  }
+
   /* ---------- TOP のページ（Wiki の TOP、分野の TOP） ---------- */
   function buildIndex(page) {
     var isDomain = page.getAttribute('data-wiki-index') === 'domain';
@@ -51,19 +103,34 @@
     var app = el('div', 'wk-app is-index');
     var bar = el('header', 'wk-bar');
     var crumbs = el('div', 'wk-crumbs');
-    var here = null;
+    var here = null, side = null;
+    page.parentNode.insertBefore(app, page);
+    app.appendChild(bar);
     if (isDomain) {
+      // 分野の TOP は、左に分野の目次、右に本文の2列。スマホでは目次を引き出す
+      app.classList.add('is-domain');
       crumbs.appendChild(link(new URL('index.html', siteRoot).href, 'Wiki'));
       crumbs.appendChild(el('span', 'sep', '／'));
       here = el('span', 'here', h1 ? h1.textContent.trim() : '分野');
       crumbs.appendChild(here);
+      side = makeLeft();
+      var body = el('div', 'wk-body');
+      var main = el('div', 'wk-main');
+      var backdrop = makeBackdrop();
+      main.appendChild(page);
+      body.appendChild(side.nav);
+      body.appendChild(main);
+      bar.appendChild(side.button);
+      app.appendChild(body);
+      app.appendChild(backdrop);
+      bindDrawer(app, side.button, 'open-left');
+      backdrop.addEventListener('click', function () { closeDrawers(app); });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawers(app); });
     } else {
       crumbs.appendChild(el('span', 'here', 'Wiki'));
+      app.appendChild(page);
     }
     bar.appendChild(crumbs);
-    page.parentNode.insertBefore(app, page);
-    app.appendChild(bar);
-    app.appendChild(page);
     if (!list) return;
 
     var file = isDomain ? 'toc.json' : 'domains.json';
@@ -75,23 +142,36 @@
       })
       .catch(function (e) {
         console.warn('[wiki] ' + file + ' を読めません', e);
+        if (isDomain) app.classList.add('no-left');
         list.textContent = '';
         list.appendChild(el('p', 'wk-note', file + ' を読めないので、一覧を出せません。ファイルを直接開いているときは、リポジトリのルートで python3 -m http.server 8765 を実行して、http://localhost:8765/ から開いてください。'));
       });
 
     function renderDomain(toc) {
       if (toc.title && here) here.textContent = toc.title;
+      renderToc(side.nav, toc, '', null);
+
+      // 最近の更新：updated（YYYY-MM-DD）があるページを新しい順に5件。同じ日は toc.json に書いた順
+      var pages = [];
       (toc.groups || []).forEach(function (g) {
-        list.appendChild(el('h2', '', g.title));
-        var ul = el('ul', 'wk-cards');
         (g.pages || []).forEach(function (p) {
-          var slides = p.layout === 'slides';
-          ul.appendChild(card(encodeURIComponent(p.slug) + '/', p.title, p.summary,
-            el('span', 'wk-badge' + (slides ? ' is-slides' : ''), slides ? 'スライド' : '縦長')));
+          if (/^\d{4}-\d{2}-\d{2}$/.test(p.updated || '')) pages.push(p);
         });
-        list.appendChild(ul);
       });
-      if (!list.firstChild) list.appendChild(el('p', 'wk-note', 'まだページがありません。'));
+      pages.sort(function (a, b) { return a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : 0; });
+      list.appendChild(el('h2', '', '最近の更新'));
+      if (!pages.length) { list.appendChild(el('p', 'wk-note', 'まだ更新がありません。')); return; }
+      var ul = el('ul', 'wk-cards wk-recent');
+      pages.slice(0, 5).forEach(function (p) {
+        var slides = p.layout === 'slides';
+        var li = card(encodeURIComponent(p.slug) + '/', p.title, p.summary,
+          el('span', 'wk-badge' + (slides ? ' is-slides' : ''), slides ? 'スライド' : '縦長'));
+        var date = el('time', 'wk-card-date', p.updated + ' 更新');
+        date.dateTime = p.updated;
+        li.firstChild.appendChild(date);
+        ul.appendChild(li);
+      });
+      list.appendChild(ul);
     }
 
     function renderTop(data) {
@@ -150,20 +230,17 @@
   var app = el('div', 'wk-app');
   var bar = el('header', 'wk-bar');
   var body = el('div', 'wk-body');
-  var left = el('nav', 'wk-side wk-left');
-  left.setAttribute('aria-label', '分野の目次');
+  var leftParts = makeLeft();
+  var left = leftParts.nav;
   var right = el('nav', 'wk-side wk-right');
   right.setAttribute('aria-label', 'このページの目次');
   var main = el('div', 'wk-main');
   var area = el('div', 'wk-stagearea');
   var slidenav = el('div', 'wk-slidenav');
-  var backdrop = el('button', 'wk-backdrop');
-  backdrop.type = 'button';
-  backdrop.setAttribute('aria-label', '閉じる');
+  var backdrop = makeBackdrop();
 
   // 上部のバー
-  var leftBtn = el('button', 'wk-btn wk-menu-btn', '☰ 分野');
-  leftBtn.type = 'button';
+  var leftBtn = leftParts.button;
   var crumbs = el('div', 'wk-crumbs');
   crumbs.appendChild(link(new URL('index.html', siteRoot).href, 'Wiki'));
   crumbs.appendChild(el('span', 'sep', '／'));
@@ -215,25 +292,8 @@
     .catch(function () { app.classList.add('no-left'); });
 
   function renderLeft(toc) {
-    left.textContent = '';
-    var title = el('p', 'panel-title');
-    title.appendChild(link('../index.html', toc.title || toc.domain || '分野'));
-    left.appendChild(title);
     if (toc.title) domainCrumb.textContent = toc.title;
-    (toc.groups || []).forEach(function (g) {
-      left.appendChild(el('p', 'group-title', g.title));
-      var ul = el('ul');
-      (g.pages || []).forEach(function (p) {
-        var li = el('li');
-        var a = link('../' + encodeURIComponent(p.slug) + '/', p.title);
-        if (p.slug === slug) a.setAttribute('aria-current', 'page');
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      left.appendChild(ul);
-    });
-    var cur = left.querySelector('[aria-current]');
-    if (cur) keepVisible(left, cur);
+    renderToc(left, toc, '../', slug);
   }
 
   /* ---------- 右：ページの目次 / スライドの一覧 ---------- */
@@ -278,13 +338,6 @@
       right.appendChild(root);
       spy();
     }
-  }
-
-  function keepVisible(container, node) {
-    var c = container.getBoundingClientRect();
-    var n = node.getBoundingClientRect();
-    if (n.top < c.top + 40) container.scrollTop -= (c.top + 40 - n.top);
-    else if (n.bottom > c.bottom - 40) container.scrollTop += (n.bottom - c.bottom + 40);
   }
 
   /* 縦長：スクロール位置に合わせて今の節を強調 */
@@ -422,7 +475,7 @@
   /* ---------- キー・スワイプ・リンク ---------- */
   doc.addEventListener('keydown', function (e) {
     if (viewer && viewer.open) return;      // 拡大表示中は後ろのスライドを動かさない（Esc は dialog が閉じる）
-    if (e.key === 'Escape') { closeDrawers(); return; }
+    if (e.key === 'Escape') { closeDrawers(app); return; }
     if (!isSlides || e.metaKey || e.ctrlKey || e.altKey) return;
     var t = e.target;
     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
@@ -450,7 +503,7 @@
   doc.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a) return;
-    closeDrawers();
+    closeDrawers(app);
     if (!isSlides) return;
     var target = findTarget(a.getAttribute('href'));
     if (target < 0) return;
@@ -472,18 +525,9 @@
   });
 
   /* ---------- スマホのドロワー ---------- */
-  function closeDrawers() { app.classList.remove('open-left', 'open-right'); }
-  leftBtn.addEventListener('click', function () {
-    var open = !app.classList.contains('open-left');
-    closeDrawers();
-    if (open) app.classList.add('open-left');
-  });
-  rightBtn.addEventListener('click', function () {
-    var open = !app.classList.contains('open-right');
-    closeDrawers();
-    if (open) app.classList.add('open-right');
-  });
-  backdrop.addEventListener('click', closeDrawers);
+  bindDrawer(app, leftBtn, 'open-left');
+  bindDrawer(app, rightBtn, 'open-right');
+  backdrop.addEventListener('click', function () { closeDrawers(app); });
 
   /* ---------- 図の拡大表示 ---------- */
   var viewer = null, viewerBody, viewerTitle, viewerPic = null;
@@ -536,7 +580,7 @@
     viewerTitle.textContent = caption ? caption.textContent.trim() : '図';
     viewerBody.textContent = '';
     viewerBody.appendChild(copy);
-    closeDrawers();
+    closeDrawers(app);
     doc.documentElement.classList.add('wk-viewing');
     viewer.showModal();
     sizeViewer();

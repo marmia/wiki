@@ -377,7 +377,8 @@ ul.sources { padding-left: 1.2rem; }
 .wk-app.is-slides .wk-slidenav { display: flex; }
 .wk-slidenav .count { min-width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
 
-/* ---------- 8 TOP のページ（Wiki の TOP、分野の TOP）。一覧は JS が描く ---------- */
+/* ---------- 8 TOP のページ（Wiki の TOP、分野の TOP）。一覧は JS が描く ----------
+   分野の TOP は左に分野の目次（4 の部品）、右に説明と最近の更新 */
 .wk-index { display: block; width: 100%; max-width: 60rem; margin: 0 auto; padding: 1.25rem 1.5rem 4rem; }
 /* 見出しまわりは詰めて、一覧を上のほうに出す */
 .wk-index h1 { margin: 0; font-size: 1.5em; line-height: 1.4; font-weight: 700; text-wrap: balance; }
@@ -386,6 +387,12 @@ ul.sources { padding-left: 1.2rem; }
 /* カードは1行に3つ。タブレット幅で2つ、スマホ幅で1つ（9 の区切り） */
 .wk-cards { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
 .wk-index h2 + .wk-cards { margin-top: 0; }
+.wk-app.is-domain .wk-main { padding: 0; }
+.wk-app.is-domain .wk-index { max-width: 52rem; }
+.wk-cards.wk-recent { grid-template-columns: minmax(0, 1fr); gap: .6rem; }     /* 最近の更新は1列 */
+.wk-recent .wk-card { gap: .2rem; padding: .7rem 1rem; }
+.wk-recent .wk-card-summary { line-height: 1.6; }
+.wk-card-date { font-size: .78em; line-height: 1.6; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .wk-cards li { display: flex; }
 .wk-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
 .wk-card:hover { border-color: var(--accent); box-shadow: var(--shadow); text-decoration: none; }
@@ -400,6 +407,8 @@ ul.sources { padding-left: 1.2rem; }
 /* ---------- 9 画面の幅ごとの調整 ---------- */
 /* PC：スライドは中央ではなく、ヘッダーのすぐ下に寄せる。左右の目次は少し狭くして、1枚を大きくする */
 @media (min-width: 1101px) {
+  .wk-app.is-domain .wk-body { grid-template-columns: minmax(0, 16.5rem) minmax(0, 1fr); }
+  .wk-app.is-domain.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr); }
   .wk-app.is-slides .wk-body { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 14rem); }
   .wk-app.is-slides.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr) minmax(0, 14rem); }
   .wk-app.is-slides .wk-stagearea { justify-content: flex-start; padding-top: .6rem; }

@@ -17,7 +17,7 @@ domains.json                  分野の一覧
 assets/                       共通の CSS と JS、図の道具
 _templates/                   雛形
 _samples/                     見本ページ
-<分野>/index.html             分野の TOP（toc.json から描く）
+<分野>/index.html             分野の TOP（左に目次、右に説明と最近の更新）
 <分野>/toc.json               分野の目次。書いた順に並ぶ
 <分野>/<ページ>/index.html    ページ。図も同じフォルダーに置く
 ```
@@ -28,7 +28,7 @@ _samples/                     見本ページ
 
 1. 作る形を決める。縦長の記事（読み込むもの）か、スライド（図を中心に見せるもの）。後からの変換はしない
 2. 雛形を `<分野>/<ページ>/index.html` にコピーして、先頭のコメントに従って書く
-3. `toc.json` に1件足す（`slug`、`title`、`summary`、`type`、`layout`、`updated`、`version`）
+3. `toc.json` に1件足す（`slug`、`title`、`summary`、`type`、`layout`、`updated`、`version`）。`updated` は `YYYY-MM-DD` で、分野の TOP の「最近の更新」（新しい順に5件）に使う。無いページはそこに出ない
 
 | 型（`type`） | 使う場面 | 縦長の雛形 |
 | --- | --- | --- |

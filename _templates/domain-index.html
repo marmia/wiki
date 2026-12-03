@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
   分野の TOP の雛形。コピーして <分野>/index.html にし、波括弧 { } の3か所を書き換える。
-  目次は同じフォルダーの toc.json から wiki.js が描くので、ページを足しても、このファイルは直さない。
-  toc.json の各ページ：slug、title、summary、type、layout（scroll か slides。省くと scroll）、updated、version
+  左の目次と「最近の更新」は同じフォルダーの toc.json から wiki.js が描くので、ページを足しても、このファイルは直さない。
+  toc.json の各ページ：slug、title、summary、type、layout（scroll か slides。省くと scroll）、updated（YYYY-MM-DD）、version
+  「最近の更新」は updated の新しい順に5件。updated が無いページは出ない（左の目次には出る）
   パンくずは wiki.js が作る。このファイルは <分野>/ にあるので、assets へは ../assets/
 -->
 <html lang="ja">
@@ -17,7 +18,7 @@
 <body>
 <main class="wk-index" data-wiki-index="domain">
 <h1 id="title">{分野名}</h1>
-<p class="lead">{この分野で何が分かるか：1〜2文}</p>
+<p class="lead">{この分野の説明：何を扱い、何が分かるか。2〜3行}</p>
 <div data-wiki-list><p class="wk-note">一覧は JavaScript で描きます。</p></div>
 </main>
 </body>
