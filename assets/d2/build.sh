@@ -16,6 +16,8 @@ s = open(sys.argv[1], encoding="utf-8").read()
 s = re.sub(r"@font-face\{[^}]*\}", "", s)
 stack = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif'
 s = re.sub(r"font-family:d2-[A-Za-z0-9-]+", "font-family:" + stack, s)
+# 外側の svg に大きさを付ける（無いとブラウザが 300px と見なし、拡大表示の大きさが決まらない）
+s = re.sub(r'(<svg\b(?![^>]*\swidth=)[^>]*?)\sviewBox="(\S+ \S+ (\d+) (\d+))"', r'\1 width="\3" height="\4" viewBox="\2"', s, count=1)
 open(sys.argv[2], "w", encoding="utf-8").write(s)
 PY
 rm -rf "$tmp"

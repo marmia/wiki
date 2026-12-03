@@ -252,6 +252,22 @@ figure.figure img, figure.figure svg { display: block; margin: 0 auto; width: 10
 @media (max-width: 600px) { figure.figure { overflow-x: auto; } figure.figure img, figure.figure svg { min-width: 560px; } }
 figure.figure figcaption { margin-top: .7rem; font-size: .85em; line-height: 1.6; color: var(--text-muted); text-align: center; }
 
+/* 図の拡大表示（JS が dialog を作る） */
+.wk-zoomable { cursor: zoom-in; }
+figure:has(.wk-zoomable) figcaption::after { content: "（クリックで拡大）"; white-space: nowrap; }
+@media (hover: none) { figure:has(.wk-zoomable) figcaption::after { content: "（タップで拡大）"; } }
+.wk-viewer {
+  width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text);
+}
+.wk-viewer[open] { display: flex; flex-direction: column; }
+.wk-viewer-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; border-bottom: 1px solid var(--line); }
+.wk-viewer-title { margin: 0; min-width: 0; font-size: .85rem; line-height: 1.5; color: var(--text-muted); }
+/* はみ出す図は指でスクロール、ピンチで拡大縮小できる。小さい図は中央に置く */
+.wk-viewer-body { flex: 1 1 auto; min-height: 0; display: flex; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; padding: 12px; }
+.wk-viewer-body > img, .wk-viewer-body > svg { flex: 0 0 auto; margin: auto; max-width: none; }
+html.wk-viewing, html.wk-viewing body { overflow: hidden; }
+
 /* 手順の番号つきの一覧 */
 ol.steps { list-style: none; counter-reset: step; padding: 0; }
 ol.steps > li { counter-increment: step; position: relative; padding-left: 2.6rem; margin: .8rem 0; }

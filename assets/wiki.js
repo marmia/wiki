@@ -5,6 +5,7 @@
     - 左：分野の目次（../toc.json）、右：ページの目次 / スライドの題名の一覧
     - 上部：パンくず、版の表示
     - スマホ：左右をドロワーで引き出す
+    - 図（figure の中の img と svg）：タップかクリックで画面いっぱいに拡大する
   読めないもの（toc.json など）があっても、本文は動く。
 */
 (function () {
@@ -355,6 +356,7 @@
 
   /* ---------- キー・スワイプ・リンク ---------- */
   doc.addEventListener('keydown', function (e) {
+    if (viewer && viewer.open) return;      // 拡大表示中は後ろのスライドを動かさない（Esc は dialog が閉じる）
     if (e.key === 'Escape') { closeDrawers(); return; }
     if (mode !== 'slides' || e.metaKey || e.ctrlKey || e.altKey) return;
     var t = e.target;
@@ -416,6 +418,87 @@
     if (open) app.classList.add('open-right');
   });
   backdrop.addEventListener('click', closeDrawers);
+
+  /* ---------- 図の拡大表示 ---------- */
+  var viewer = null, viewerBody, viewerTitle, viewerPic = null;
+  var MIN_ZOOM = 0.6;     // 原寸の何倍より小さくはしないか（これより小さいと図の文字が読めない）
+  var MAX_ZOOM = 1.6;
+
+  function buildViewer() {
+    viewer = el('dialog', 'wk-viewer');
+    var top = el('div', 'wk-viewer-bar');
+    viewerTitle = el('p', 'wk-viewer-title');
+    var close = el('button', 'wk-btn', '✕ 閉じる');
+    close.type = 'button';
+    close.addEventListener('click', function () { viewer.close(); });
+    top.appendChild(viewerTitle);
+    top.appendChild(close);
+    viewerBody = el('div', 'wk-viewer-body');
+    viewer.appendChild(top);
+    viewer.appendChild(viewerBody);
+    viewer.addEventListener('close', function () {
+      doc.documentElement.classList.remove('wk-viewing');
+      viewerBody.textContent = '';
+      viewerPic = null;
+    });
+    window.addEventListener('resize', sizeViewer);
+    doc.body.appendChild(viewer);
+  }
+
+  function openViewer(pic) {
+    if (!viewer) buildViewer();
+    var rect = pic.getBoundingClientRect();
+    var ratio = rect.width ? rect.height / rect.width : 0.5;
+    var width, copy;
+    if (pic.tagName.toLowerCase() === 'img') {
+      copy = el('img');
+      copy.src = pic.currentSrc || pic.src;
+      copy.alt = pic.alt;
+      // 大きさの指定が無い SVG は、ブラウザが 300px と答えるので、仮の幅を使う
+      width = pic.naturalWidth > 300 ? pic.naturalWidth : 1200;
+    } else {
+      copy = pic.cloneNode(true);
+      copy.removeAttribute('tabindex');
+      copy.removeAttribute('role');
+      var box = pic.viewBox && pic.viewBox.baseVal;
+      width = box && box.width ? box.width : 1200;
+    }
+    viewerPic = { node: copy, width: width, ratio: ratio };
+    var caption = pic.closest('figure').querySelector('figcaption');
+    viewerTitle.textContent = caption ? caption.textContent.trim() : '図';
+    viewerBody.textContent = '';
+    viewerBody.appendChild(copy);
+    closeDrawers();
+    doc.documentElement.classList.add('wk-viewing');
+    viewer.showModal();
+    sizeViewer();
+    viewerBody.scrollLeft = 0;
+    viewerBody.scrollTop = 0;
+  }
+
+  /* 画面に全体が入る大きさにする。小さくなりすぎるときは MIN_ZOOM で止め、はみ出した分はスクロールで見る */
+  function sizeViewer() {
+    if (!viewerPic || !viewer.open) return;
+    var w = viewerBody.clientWidth - 24, h = viewerBody.clientHeight - 24;
+    var fitZoom = Math.min(w / viewerPic.width, h / (viewerPic.width * viewerPic.ratio));
+    var zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, fitZoom));
+    viewerPic.node.style.width = Math.floor(viewerPic.width * zoom) + 'px';
+    viewerPic.node.style.height = Math.floor(viewerPic.width * zoom * viewerPic.ratio) + 'px';
+  }
+
+  if (window.HTMLDialogElement) {
+    article.querySelectorAll('figure img, figure svg').forEach(function (pic) {
+      if (pic.parentElement.closest('svg, a')) return;     // svg の中の部品と、リンクの図は除く
+      pic.classList.add('wk-zoomable');
+      pic.setAttribute('tabindex', '0');
+      pic.setAttribute('role', 'button');
+      pic.setAttribute('aria-label', '図を拡大：' + (pic.getAttribute('alt') || pic.getAttribute('aria-label') || ''));
+      pic.addEventListener('click', function () { openViewer(pic); });
+      pic.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(pic); }
+      });
+    });
+  }
 
   /* ---------- 最初の表示 ---------- */
   var q = safe(function () { return new URLSearchParams(location.search).get('layout'); });
