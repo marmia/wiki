@@ -1,6 +1,6 @@
 /*
   Wiki 共通の CSS（ナレが管理）。ページは相対パスで読む。
-  構成：1 変数 / 2 土台 / 3 画面の枠 / 4 左右の目次 / 5 本文 / 6 部品 / 7 スライド / 8 スマホ
+  構成：1 変数 / 2 土台 / 3 画面の枠 / 4 左右の目次 / 5 本文 / 6 部品 / 7 スライド / 8 TOP / 9 スマホ
   色とフォントは :root の変数にまとめる。ライトとダークは prefers-color-scheme で切り替える。
 */
 
@@ -104,14 +104,6 @@ pre { background: var(--surface-2); padding: .9rem 1.1rem; border-radius: var(--
 pre code { background: none; padding: 0; }
 kbd { background: var(--surface-2); border: 1px solid var(--line-strong); border-bottom-width: 2px; padding: .05em .4em; border-radius: 5px; }
 
-/* 旧い雛形（JS なしの TOP など）の最低限 */
-body > main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-nav.crumbs { font-size: .85rem; color: var(--text-muted); margin-bottom: 1rem; }
-nav.crumbs a { color: inherit; }
-ul.toc { list-style: none; padding: 0; }
-ul.toc li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
-ul.toc small { display: block; color: var(--text-muted); }
-
 html.wk-slides, html.wk-slides body { height: 100%; overflow: hidden; }
 
 /* ---------- 3 画面の枠（JS が作る） ---------- */
@@ -157,7 +149,8 @@ html.wk-slides, html.wk-slides body { height: 100%; overflow: hidden; }
 .wk-app.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr) minmax(0, 15rem); }
 .wk-app.no-left .wk-left { display: none; }
 .wk-app.no-left .wk-menu-btn { display: none !important; }
-.wk-main { min-width: 0; padding: 0 1.5rem; }
+.wk-main { grid-column: 2; min-width: 0; padding: 0 1.5rem; }     /* 左の目次が無くても（no-left）真ん中の列に置く */
+.wk-right { grid-column: 3; }
 
 /* ---------- 4 左右の目次 ---------- */
 .wk-side {
@@ -384,7 +377,25 @@ ul.sources { padding-left: 1.2rem; }
 .wk-app.is-slides .wk-slidenav { display: flex; }
 .wk-slidenav .count { min-width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
 
-/* ---------- 8 画面の幅ごとの調整 ---------- */
+/* ---------- 8 TOP のページ（Wiki の TOP、分野の TOP）。一覧は JS が描く ---------- */
+.wk-index { display: block; width: 100%; max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+.wk-index h1 { margin: 0 0 1rem; font-size: 2em; line-height: 1.4; font-weight: 700; text-wrap: balance; }
+.wk-index h2 { margin: 2.5rem 0 1rem; font-size: 1.25em; line-height: 1.5; font-weight: 700; padding-left: .75rem; border-left: 5px solid var(--accent); border-radius: 2px; }
+.wk-index .lead { text-wrap: pretty; }
+.wk-cards { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.wk-index h2 + .wk-cards { margin-top: 0; }
+.wk-cards li { display: flex; }
+.wk-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.wk-card:hover { border-color: var(--accent); box-shadow: var(--shadow); text-decoration: none; }
+.wk-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.wk-card-title { font-weight: 700; line-height: 1.6; color: var(--accent-strong); word-break: auto-phrase; }
+.wk-card-summary { font-size: .88em; line-height: 1.7; color: var(--text-muted); }
+/* 縦長かスライドかの印、担当の BOT */
+.wk-badge { flex: 0 0 auto; margin-top: .2rem; padding: 0 .65em; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .72rem; font-weight: 700; line-height: 1.8; color: var(--text-muted); white-space: nowrap; }
+.wk-badge.is-slides { border-color: transparent; background: var(--accent-soft); color: var(--accent-strong); }
+.wk-note { margin: 1.5rem 0; font-size: .9em; color: var(--text-muted); }
+
+/* ---------- 9 画面の幅ごとの調整 ---------- */
 /* PC：スライドは中央ではなく、ヘッダーのすぐ下に寄せる。左右の目次は少し狭くして、1枚を大きくする */
 @media (min-width: 1101px) {
   .wk-app.is-slides .wk-body { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 14rem); }
@@ -394,7 +405,7 @@ ul.sources { padding-left: 1.2rem; }
 @media (max-width: 1100px) {
   .wk-body, .wk-app.no-left .wk-body { grid-template-columns: minmax(0, 1fr); }
   .wk-menu-btn { display: inline-flex; }
-  .wk-main { padding: 0 1.1rem; }
+  .wk-main { grid-column: 1; padding: 0 1.1rem; }
   .wk-app.is-slides .wk-main { padding: 0; }
 
   .wk-side {
@@ -420,6 +431,9 @@ ul.sources { padding-left: 1.2rem; }
   .wk-article { padding-top: 1.5rem; }
   .wk-article h1 { font-size: 1.6em; }
   .wk-article h2 { font-size: 1.3em; }
+  .wk-index { padding: 1.5rem 1rem 4rem; }
+  .wk-index h1 { font-size: 1.6em; }
+  .wk-app.is-index .wk-crumbs { order: 0; }
   .lead { font-size: 1.08em; }
   dl.terms { grid-template-columns: 1fr; gap: .1rem; }
   dl.terms dd { margin-bottom: .6rem; }

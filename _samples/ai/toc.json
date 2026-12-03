@@ -3,43 +3,29 @@
   "title": "AI",
   "groups": [
     {
-      "title": "エージェントの使い方（見本）",
+      "title": "縦長の記事（見本）",
       "pages": [
         {
           "slug": "sample-howto",
           "title": "毎朝のふりかえりを回す手順",
           "summary": "前日の記録をエージェントに読ませ、今日やることを3つに絞る",
           "type": "howto",
+          "layout": "scroll",
           "updated": "2026-12-02",
           "version": 2
-        },
+        }
+      ]
+    },
+    {
+      "title": "スライド（見本）",
+      "pages": [
         {
           "slug": "sample-slides",
           "title": "毎朝のふりかえりを回す手順（スライド）",
           "summary": "同じ話題を、図を中心にしたスライドとして作った見本",
           "type": "howto",
+          "layout": "slides",
           "updated": "2026-12-03",
-          "version": 1
-        },
-        {
-          "slug": "sample-other",
-          "title": "（見本）別のページの題名",
-          "summary": "左の目次に並ぶ他のページの見え方を確かめるための仮の項目",
-          "type": "explain",
-          "updated": "2026-11-28",
-          "version": 1
-        }
-      ]
-    },
-    {
-      "title": "記録の取り方（見本）",
-      "pages": [
-        {
-          "slug": "sample-log",
-          "title": "（見本）作業の記録を1行で残す",
-          "summary": "グループが2つ以上あるときの見え方を確かめるための仮の項目",
-          "type": "howto",
-          "updated": "2026-11-27",
           "version": 1
         }
       ]

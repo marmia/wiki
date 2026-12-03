@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+  比較の型（type = compare）の、縦長の記事の雛形。コピーして <分野>/<ページ>/index.html にする。
+  スライドで作るときは、これではなく slides.html を使う（後からの変換はしない）。
+  波括弧 { } の部分とコメントを書き換える。使わない部品は消してよい。節は足しても削ってもよい。
+
+  節の並び（仕様 7）：結論（推奨）→ 比較表 → 各案 → 選び方（判定表）→ 出典 → 変更の履歴
+  よく使う部品：比較表、判定表、要点の箱、（私の考え）
+  1つの節は「1つの話」にまとめる。
+
+  決まり
+  - 左右の目次、パンくず、版の表示は wiki.js が作る。手で書かない
+  - すべての h2、h3、figure、table に id を付ける。英小文字とハイフンで、一度公開したら変えない
+  - section の id は節の名前（overview など）、その h2 の id は「節の id-title」にする
+  - パスは相対パス。このファイルは <分野>/<ページ>/ にあるので、assets へは ../../assets/
+  - 作業スペースの report/<ページ>/index.html として書くときは、作業スペースのルートで ln -s ~/Documents/wiki/assets assets を一度実行する
+  - 版を上げるときは、wiki:version と wiki:updated、toc.json、変更の履歴の3か所をそろえる
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{題名} | {分野名} | Wiki</title>
+<!-- 版の情報。wiki:layout は作った形（この雛形は縦長の scroll） -->
+<meta name="wiki:domain" content="{分野の id。例：ai}">
+<meta name="wiki:type" content="compare">
+<meta name="wiki:layout" content="scroll">
+<meta name="wiki:version" content="1">
+<meta name="wiki:updated" content="{YYYY-MM-DD}">
+<link rel="stylesheet" href="../../assets/wiki.css">
+<script src="../../assets/wiki.js" defer></script>
+</head>
+<body>
+<article class="wk-article">
+
+<!-- 表紙。見出し（eyebrow）、h1、リード -->
+<header id="cover">
+  <p class="eyebrow">比較 ／ {分野名}</p>
+  <h1 id="title">{題名}</h1>
+  <!-- リード：2〜3文で、答えを先に書く -->
+  <p class="lead">{リード。結論を先に言う。}</p>
+</header>
+
+<section id="conclusion">
+  <h2 id="conclusion-title">結論（推奨）</h2>
+  <p>{どれを勧めるか、その理由を1〜2文で。}</p>
+
+  <!-- 要点の箱：読み飛ばしても持ち帰ってほしいこと。1ページに1〜2個まで -->
+  <div class="callout point">
+    <p class="callout-title">要点</p>
+    <ul>
+      <li>推奨：{案の名前}</li>
+      <li>{決め手になった理由}</li>
+    </ul>
+  </div>
+
+  <p><span class="mine">（私の考え）</span>{推奨は書き手の見方であることを分けて書く。}</p>
+</section>
+
+<section id="comparison">
+  <h2 id="comparison-title">比較表</h2>
+  <!-- 比較表：観点を行、案を列にする。案は3つまで。セルは短い語句にする -->
+  <div class="table-wrap">
+    <table id="compare-table" class="compare">
+      <caption>表1 {表の題}</caption>
+      <thead>
+        <tr><th scope="col">観点</th><th scope="col">{案A}</th><th scope="col">{案B}</th><th scope="col">{案C}</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">{観点1}</th><td>{A}</td><td>{B}</td><td>{C}</td></tr>
+        <tr><th scope="row">{観点2}</th><td>{A}</td><td>{B}</td><td>{C}</td></tr>
+        <tr><th scope="row">{観点3}</th><td>{A}</td><td>{B}</td><td>{C}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="options">
+  <h2 id="options-title">各案</h2>
+  <h3 id="option-a">{案A}</h3>
+  <p>{どんな案か。}</p>
+  <ul>
+    <li><b>よい点：</b>{内容}</li>
+    <li><b>困る点：</b>{内容}</li>
+  </ul>
+
+  <h3 id="option-b">{案B}</h3>
+  <p>{どんな案か。}</p>
+  <ul>
+    <li><b>よい点：</b>{内容}</li>
+    <li><b>困る点：</b>{内容}</li>
+  </ul>
+
+  <h3 id="option-c">{案C}</h3>
+  <p>{どんな案か。}</p>
+
+  <!-- 引用：原文からそのまま引くときだけ使う。出典は footer の cite に -->
+  <blockquote class="quote">
+    <p>{引用する文}</p>
+    <footer>— <cite><a href="{URL}">{出典の名前}</a></cite></footer>
+  </blockquote>
+</section>
+
+<section id="choose">
+  <h2 id="choose-title">選び方</h2>
+  <!-- 判定表：条件 → 次の動き。td.next の先頭に矢印が付く -->
+  <div class="table-wrap">
+    <table id="choose-table" class="decision">
+      <caption>表2 状況と選ぶ案</caption>
+      <thead>
+        <tr><th scope="col">条件</th><th scope="col">次の動き</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>{条件1}</td><td class="next">{案A を選ぶ}</td></tr>
+        <tr><td>{条件2}</td><td class="next">{案B を選ぶ}</td></tr>
+        <tr><td>{どれにも当てはまらない}</td><td class="next">{どうするか}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 注意の箱：誤解や事故を止める -->
+  <div class="callout caution">
+    <p class="callout-title">注意</p>
+    <p>{注意すること。}</p>
+  </div>
+</section>
+
+<!-- 出典の節（id="sources"）は必須。原文の控えは載せず、リンクだけを載せる -->
+<section id="sources">
+  <h2 id="sources-title">出典</h2>
+  <ul class="sources">
+    <li><a href="{URL}">{出典の名前}</a>（{時点。例：2026-12 時点}）</li>
+  </ul>
+</section>
+
+<!-- 変更の履歴の節（id="changelog"）は必須。新しい順に書く。版の表示から、この節にリンクされる -->
+<section id="changelog">
+  <h2 id="changelog-title">変更の履歴</h2>
+  <ol class="changelog">
+    <li><b>第1版</b> {YYYY-MM-DD}：公開</li>
+  </ol>
+</section>
+
+</article>
+</body>
+</html>

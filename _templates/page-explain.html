@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  解説の型（type = explain）の、縦長の記事の雛形。コピーして <分野>/<ページ>/index.html にする。
+  スライドで作るときは、これではなく slides.html を使う（後からの変換はしない）。
+  波括弧 { } の部分とコメントを書き換える。使わない部品は消してよい。節は足しても削ってもよい。
+
+  節の並び（仕様 7）：概要 → 全体像（図）→ 仕組み → 例 → 限界と注意 → 用語 → 出典 → 変更の履歴
+  よく使う部品：要点の箱、図、用語（dfn と dl.terms）、引用、注意の箱
+  1つの節は「1つの話」にまとめる。
+
+  決まり
+  - 左右の目次、パンくず、版の表示は wiki.js が作る。手で書かない
+  - すべての h2、h3、figure、table に id を付ける。英小文字とハイフンで、一度公開したら変えない
+  - section の id は節の名前（overview など）、その h2 の id は「節の id-title」にする
+  - パスは相対パス。このファイルは <分野>/<ページ>/ にあるので、assets へは ../../assets/
+  - 作業スペースの report/<ページ>/index.html として書くときは、作業スペースのルートで ln -s ~/Documents/wiki/assets assets を一度実行する
+  - 版を上げるときは、wiki:version と wiki:updated、toc.json、変更の履歴の3か所をそろえる
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{題名} | {分野名} | Wiki</title>
+<!-- 版の情報。wiki:layout は作った形（この雛形は縦長の scroll） -->
+<meta name="wiki:domain" content="{分野の id。例：ai}">
+<meta name="wiki:type" content="explain">
+<meta name="wiki:layout" content="scroll">
+<meta name="wiki:version" content="1">
+<meta name="wiki:updated" content="{YYYY-MM-DD}">
+<link rel="stylesheet" href="../../assets/wiki.css">
+<script src="../../assets/wiki.js" defer></script>
+</head>
+<body>
+<article class="wk-article">
+
+<!-- 表紙。見出し（eyebrow）、h1、リード -->
+<header id="cover">
+  <p class="eyebrow">解説 ／ {分野名}</p>
+  <h1 id="title">{題名}</h1>
+  <!-- リード：2〜3文で、答えを先に書く -->
+  <p class="lead">{リード。結論を先に言う。}</p>
+</header>
+
+<section id="overview">
+  <h2 id="overview-title">概要</h2>
+  <p>{何の話か、なぜ知っておくとよいかを2〜3文で。}</p>
+
+  <!-- 要点の箱：読み飛ばしても持ち帰ってほしいこと。1ページに1〜2個まで -->
+  <div class="callout point">
+    <p class="callout-title">要点</p>
+    <ul>
+      <li>{要点1}</li>
+      <li>{要点2}</li>
+    </ul>
+  </div>
+</section>
+
+<section id="big-picture">
+  <h2 id="big-picture-title">全体像</h2>
+  <p>{図の読み方を1〜2文で。}</p>
+
+  <!-- 図：D2 で作った SVG をページと同じフォルダーに置く（assets/d2/README.md を参照）。
+       alt には図の中身を文で書く。タップかクリックでの拡大は wiki.js が付ける -->
+  <figure id="big-picture-figure" class="figure">
+    <img src="overview.svg" alt="{図の中身を1文で}">
+    <figcaption>図1 {図の題}</figcaption>
+  </figure>
+</section>
+
+<section id="mechanism">
+  <h2 id="mechanism-title">仕組み</h2>
+  <!-- 初出の語は <dfn> で太字にし、「語（短い説明）」と書く -->
+  <h3 id="mechanism-1">{仕組みの1つ目}</h3>
+  <p><dfn>{用語}</dfn>（{短い説明}）が{何をするか}。</p>
+
+  <h3 id="mechanism-2">{仕組みの2つ目}</h3>
+  <p>{説明。}</p>
+</section>
+
+<section id="examples">
+  <h2 id="examples-title">例</h2>
+  <p>{具体的な例を1つ。}</p>
+
+  <!-- 引用：原文からそのまま引くときだけ使う。出典は footer の cite に -->
+  <blockquote class="quote">
+    <p>{引用する文}</p>
+    <footer>— <cite><a href="{URL}">{出典の名前}</a></cite></footer>
+  </blockquote>
+</section>
+
+<section id="limits">
+  <h2 id="limits-title">限界と注意</h2>
+  <ul>
+    <li><b>{できないこと。}</b>{理由}</li>
+    <li><b>{気を付けること。}</b>{どうするか}</li>
+  </ul>
+
+  <!-- 注意の箱：誤解や事故を止める -->
+  <div class="callout caution">
+    <p class="callout-title">注意</p>
+    <p>{注意すること。}</p>
+  </div>
+
+  <!-- （私の考え）：出典のある事実と、書き手の見方を分ける -->
+  <p><span class="mine">（私の考え）</span>{書き手の見方。}</p>
+</section>
+
+<section id="terms">
+  <h2 id="terms-title">用語</h2>
+  <!-- このページで使った語をまとめる -->
+  <dl class="terms">
+    <dt>{用語1}</dt>
+    <dd>{短い説明}</dd>
+    <dt>{用語2}</dt>
+    <dd>{短い説明}</dd>
+  </dl>
+</section>
+
+<!-- 出典の節（id="sources"）は必須。原文の控えは載せず、リンクだけを載せる -->
+<section id="sources">
+  <h2 id="sources-title">出典</h2>
+  <ul class="sources">
+    <li><a href="{URL}">{出典の名前}</a>（{時点。例：2026-12 時点}）</li>
+  </ul>
+</section>
+
+<!-- 変更の履歴の節（id="changelog"）は必須。新しい順に書く。版の表示から、この節にリンクされる -->
+<section id="changelog">
+  <h2 id="changelog-title">変更の履歴</h2>
+  <ol class="changelog">
+    <li><b>第1版</b> {YYYY-MM-DD}：公開</li>
+  </ol>
+</section>
+
+</article>
+</body>
+</html>

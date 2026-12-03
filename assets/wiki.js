@@ -8,6 +8,7 @@
     - 上部：パンくず、版の表示
     - スマホ：左右をドロワーで引き出す
     - 図（figure の中の img と svg）：タップかクリックで画面いっぱいに拡大する
+    - TOP のページ（data-wiki-index="top" / "domain"）：domains.json / toc.json から一覧を描く
   読めないもの（toc.json など）があっても、本文は動く。
 */
 (function () {
@@ -15,7 +16,8 @@
 
   var doc = document;
   var article = doc.querySelector('article.wk-article');
-  if (!article) return;
+  var indexPage = doc.querySelector('main[data-wiki-index]');
+  if (!article && !indexPage) return;
 
   /* ---------- 小さな道具 ---------- */
   function meta(name) {
@@ -37,6 +39,82 @@
 
   var script = doc.currentScript || doc.querySelector('script[src$="wiki.js"]');
   var siteRoot = script ? new URL('../', script.src) : new URL('/', location.href);
+
+  if (!article) { buildIndex(indexPage); return; }
+
+  /* ---------- TOP のページ（Wiki の TOP、分野の TOP） ---------- */
+  function buildIndex(page) {
+    var isDomain = page.getAttribute('data-wiki-index') === 'domain';
+    var list = page.querySelector('[data-wiki-list]');
+    var h1 = page.querySelector('h1');
+
+    var app = el('div', 'wk-app is-index');
+    var bar = el('header', 'wk-bar');
+    var crumbs = el('div', 'wk-crumbs');
+    var here = null;
+    if (isDomain) {
+      crumbs.appendChild(link(new URL('index.html', siteRoot).href, 'Wiki'));
+      crumbs.appendChild(el('span', 'sep', '／'));
+      here = el('span', 'here', h1 ? h1.textContent.trim() : '分野');
+      crumbs.appendChild(here);
+    } else {
+      crumbs.appendChild(el('span', 'here', 'Wiki'));
+    }
+    bar.appendChild(crumbs);
+    page.parentNode.insertBefore(app, page);
+    app.appendChild(bar);
+    app.appendChild(page);
+    if (!list) return;
+
+    var file = isDomain ? 'toc.json' : 'domains.json';
+    fetch(new URL(file, location.href).href)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        list.textContent = '';
+        if (isDomain) renderDomain(data); else renderTop(data);
+      })
+      .catch(function (e) {
+        console.warn('[wiki] ' + file + ' を読めません', e);
+        list.textContent = '';
+        list.appendChild(el('p', 'wk-note', file + ' を読めないので、一覧を出せません。ファイルを直接開いているときは、リポジトリのルートで python3 -m http.server 8765 を実行して、http://localhost:8765/ から開いてください。'));
+      });
+
+    function renderDomain(toc) {
+      if (toc.title && here) here.textContent = toc.title;
+      (toc.groups || []).forEach(function (g) {
+        list.appendChild(el('h2', '', g.title));
+        var ul = el('ul', 'wk-cards');
+        (g.pages || []).forEach(function (p) {
+          var slides = p.layout === 'slides';
+          ul.appendChild(card(encodeURIComponent(p.slug) + '/', p.title, p.summary,
+            el('span', 'wk-badge' + (slides ? ' is-slides' : ''), slides ? 'スライド' : '縦長')));
+        });
+        list.appendChild(ul);
+      });
+      if (!list.firstChild) list.appendChild(el('p', 'wk-note', 'まだページがありません。'));
+    }
+
+    function renderTop(data) {
+      var ul = el('ul', 'wk-cards');
+      (data.domains || []).forEach(function (d) {
+        var path = d.path || encodeURIComponent(d.id) + '/';     // path が無ければ <id>/
+        ul.appendChild(card(path, d.title || d.id, d.summary, d.bot ? el('span', 'wk-badge', '担当：' + d.bot) : null));
+      });
+      list.appendChild(ul.firstChild ? ul : el('p', 'wk-note', 'まだ分野がありません。'));
+    }
+
+    function card(href, title, summary, badge) {
+      var li = el('li');
+      var a = link(href, '', 'wk-card');
+      var top = el('span', 'wk-card-top');
+      top.appendChild(el('span', 'wk-card-title', title));
+      if (badge) top.appendChild(badge);
+      a.appendChild(top);
+      if (summary) a.appendChild(el('span', 'wk-card-summary', summary));
+      li.appendChild(a);
+      return li;
+    }
+  }
 
   /* ---------- ページの情報 ---------- */
   var h1 = article.querySelector('h1');
