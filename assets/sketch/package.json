@@ -1,0 +1,10 @@
+{
+  "name": "wiki-sketch",
+  "private": true,
+  "type": "module",
+  "description": "グラレコ風の図を SVG にする道具（サイトの配信には使わない）",
+  "dependencies": {
+    "roughjs": "4.6.6",
+    "subset-font": "2.4.0"
+  }
+}

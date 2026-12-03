@@ -1,0 +1,15 @@
+direction: right
+
+read: 記録を読む {class: step}
+judge: 終わった？ {class: choice; shape: diamond}
+done: 完了 {class: step}
+carry: 持ち越し {class: step}
+pick: 今日の3つ {class: step}
+log: 記録に残す {class: step}
+
+read -> judge
+judge -> done: はい
+judge -> carry: いいえ
+done -> pick
+carry -> pick
+pick -> log

@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+  設計・手順の型（type = howto）の、縦長の記事の雛形。コピーして <分野>/<ページ>/index.html にする。
+  スライドで作るときは、これではなく slides.html を使う（後からの変換はしない）。
+  波括弧 { } の部分とコメントを書き換える。使わない部品は消してよい。節は足しても削ってもよい。
+
+  節の並び（仕様 7）：概要 → 向く場面 → 全体の流れ（図）→ 各手順 → よくある失敗 → 出典 → 変更の履歴
+  1つの節は「1つの話」にまとめる。
+
+  決まり
+  - 左右の目次、パンくず、版の表示は wiki.js が作る。手で書かない
+  - すべての h2、h3、figure、table に id を付ける。英小文字とハイフンで、一度公開したら変えない
+  - section の id は節の名前（overview など）、その h2 の id は「節の id-title」にする
+  - パスは相対パス。このファイルは <分野>/<ページ>/ にあるので、assets へは ../../assets/
+  - 作業スペースの report/<ページ>/index.html として書くときは、作業スペースのルートで ln -s ~/Documents/wiki/assets assets を一度実行する
+  - 版を上げるときは、wiki:version と wiki:updated、toc.json、変更の履歴の3か所をそろえる
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{題名} | {分野名} | Wiki</title>
+<!-- 版の情報。wiki:layout は作った形（この雛形は縦長の scroll） -->
+<meta name="wiki:domain" content="{分野の id。例：ai}">
+<meta name="wiki:type" content="howto">
+<meta name="wiki:layout" content="scroll">
+<meta name="wiki:version" content="1">
+<meta name="wiki:updated" content="{YYYY-MM-DD}">
+<link rel="stylesheet" href="../../assets/wiki.css">
+<script src="../../assets/wiki.js" defer></script>
+</head>
+<body>
+<article class="wk-article">
+
+<!-- 表紙。見出し（eyebrow）、h1、リード -->
+<header id="cover">
+  <p class="eyebrow">設計・手順 ／ {分野名}</p>
+  <h1 id="title">{題名}</h1>
+  <!-- リード：2〜3文で、答えを先に書く -->
+  <p class="lead">{リード。何をする手順で、どうなるのかを先に言う。}</p>
+</header>
+
+<section id="overview">
+  <h2 id="overview-title">概要</h2>
+  <p>{何の手順か、なぜ必要かを2〜3文で。}</p>
+
+  <!-- 要点の箱：読み飛ばしても持ち帰ってほしいこと。1ページに1〜2個まで -->
+  <div class="callout point">
+    <p class="callout-title">要点</p>
+    <ul>
+      <li>{要点1}</li>
+      <li>{要点2}</li>
+    </ul>
+  </div>
+
+  <!-- 用語：初出の語は <dfn> で太字にし、本文で「語（短い説明）」と書く。まとめるときは dl.terms -->
+  <p>{本文中の初出の語は <dfn>用語</dfn>（短い説明）のように書く。}</p>
+  <dl class="terms">
+    <dt>{用語}</dt>
+    <dd>{短い説明}</dd>
+  </dl>
+</section>
+
+<section id="when">
+  <h2 id="when-title">向く場面</h2>
+  <p>{どんなときに使い、どんなときは使わないか。}</p>
+
+  <!-- 比較表：観点を行、案を列にする。列は3〜4つまで。幅が足りないときは .table-wrap の中だけ横にスクロールする -->
+  <div class="table-wrap">
+    <table id="compare-table" class="compare">
+      <caption>表1 {表の題}</caption>
+      <thead>
+        <tr><th scope="col">観点</th><th scope="col">{案A}</th><th scope="col">{案B}</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">{観点1}</th><td>{A の内容}</td><td>{B の内容}</td></tr>
+        <tr><th scope="row">{観点2}</th><td>{A の内容}</td><td>{B の内容}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- （私の考え）：出典のある事実と、書き手の見方を分ける。文頭に span.mine を置く -->
+  <p><span class="mine">（私の考え）</span>{書き手の見方。}</p>
+</section>
+
+<section id="flow">
+  <h2 id="flow-title">全体の流れ</h2>
+  <p>{図の読み方を1〜2文で。}</p>
+
+  <!-- 図：D2 で作った SVG をページと同じフォルダーに置く（assets/d2/README.md を参照）。
+       alt には図の中身を文で書く。caption は「図1 …」で始める。
+       タップかクリックでの拡大は wiki.js が付ける -->
+  <figure id="flow-figure" class="figure">
+    <img src="flow.svg" alt="{図の中身を1文で}">
+    <figcaption>図1 {図の題}</figcaption>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2 id="steps-title">各手順</h2>
+
+  <h3 id="step-1">1. {手順の名前}</h3>
+  <p>{やること。}</p>
+
+  <h3 id="step-2">2. {手順の名前}</h3>
+  <p>{やること。}</p>
+  <!-- 引用：原文からそのまま引くときだけ使う。出典は footer の cite に -->
+  <blockquote class="quote">
+    <p>{引用する文}</p>
+    <footer>— <cite><a href="{URL}">{出典の名前}</a></cite></footer>
+  </blockquote>
+
+  <h3 id="step-3">3. {手順の名前}</h3>
+  <p>{やること。}</p>
+  <!-- 判定表：条件 → 次の動き。td.next の先頭に矢印が付く -->
+  <div class="table-wrap">
+    <table id="judge-table" class="decision">
+      <caption>表2 {表の題}</caption>
+      <thead>
+        <tr><th scope="col">条件</th><th scope="col">次の動き</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>{条件1}</td><td class="next">{次の動き1}</td></tr>
+        <tr><td>{条件2}</td><td class="next">{次の動き2}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 注意の箱：やると困ることを止める。要点の箱と並べすぎない -->
+  <div class="callout caution">
+    <p class="callout-title">注意</p>
+    <p>{注意すること。}</p>
+  </div>
+</section>
+
+<section id="pitfalls">
+  <h2 id="pitfalls-title">よくある失敗</h2>
+  <ul>
+    <li><b>{失敗1。}</b>{どうするか}</li>
+    <li><b>{失敗2。}</b>{どうするか}</li>
+  </ul>
+  <!-- 段落ごと（私の考え）にするときは p.is-mine。左に線が付く -->
+  <p class="is-mine"><span class="mine">（私の考え）</span>{書き手の見方。}</p>
+</section>
+
+<!-- 出典の節（id="sources"）は必須。原文の控えは載せず、リンクだけを載せる -->
+<section id="sources">
+  <h2 id="sources-title">出典</h2>
+  <ul class="sources">
+    <li><a href="{URL}">{出典の名前}</a>（{時点。例：2026-12 時点}）</li>
+  </ul>
+</section>
+
+<!-- 変更の履歴の節（id="changelog"）は必須。新しい順に書く。版の表示から、この節にリンクされる -->
+<section id="changelog">
+  <h2 id="changelog-title">変更の履歴</h2>
+  <ol class="changelog">
+    <li><b>第1版</b> {YYYY-MM-DD}：公開</li>
+  </ol>
+</section>
+
+</article>
+</body>
+</html>

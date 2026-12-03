@@ -1,0 +1,34 @@
+{
+  "domain": "ai",
+  "title": "AI",
+  "groups": [
+    {
+      "title": "縦長の記事（見本）",
+      "pages": [
+        {
+          "slug": "sample-howto",
+          "title": "毎朝のふりかえりを回す手順",
+          "summary": "前日の記録をエージェントに読ませ、今日やることを3つに絞る",
+          "type": "howto",
+          "layout": "scroll",
+          "updated": "2026-12-02",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "title": "スライド（見本）",
+      "pages": [
+        {
+          "slug": "sample-slides",
+          "title": "毎朝のふりかえりを回す手順（スライド）",
+          "summary": "同じ話題を、図を中心にしたスライドとして作った見本",
+          "type": "howto",
+          "layout": "slides",
+          "updated": "2026-12-03",
+          "version": 1
+        }
+      ]
+    }
+  ]
+}

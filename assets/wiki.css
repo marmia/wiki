@@ -1,21 +1,486 @@
-/* a4-report の配色・フォントを Web 閲覧向けに移したもの。ページは assets/wiki.css を相対パスで読む */
-* { box-sizing: border-box; }
-html { font-family: "Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif; font-size: 16px; line-height: 1.8; color: #2d3142; line-break: strict; overflow-wrap: anywhere; }
-body { margin: 0; background: #f5f5f5; }
-main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; background: #fff; min-height: 100vh; }
-nav.crumbs { font-size: .8rem; color: #4f5d75; margin-bottom: 1rem; }
-nav.crumbs a { color: inherit; }
-h1 { font-family: "Hiragino Mincho ProN",serif; font-size: 1.9rem; line-height: 1.3; margin: 0 0 .75rem; }
-h2 { font-family: "Hiragino Mincho ProN",serif; font-size: 1.25rem; margin: 2rem 0 .5rem; padding-bottom: .2rem; border-bottom: 1px solid #2d3142; }
-.eyebrow { font-size: .75rem; letter-spacing: .14em; color: #4f5d75; margin: 0 0 .25rem; }
-.lead { border-left: 3px solid #bf4520; background: #f5f5f5; padding: .6rem 1rem; margin: 0 0 1.5rem; }
-a { color: #bf4520; }
-ul.toc { list-style: none; padding: 0; }
-ul.toc li { padding: .5rem 0; border-bottom: 1px solid #e5e7eb; }
-ul.toc small { display: block; color: #4f5d75; }
-img, svg, table { max-width: 100%; }
-.fig { margin: 1rem 0; } .fig img { width: 100%; height: auto; } .fig figcaption { font-size: .8rem; color: #4f5d75; text-align: center; }
-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-th, td { border: 1px solid #9aa3b2; padding: .3rem .6rem; text-align: left; vertical-align: top; }
-th { background: #eef0f4; }
-.foot { margin-top: 2rem; font-size: .85rem; color: #4f5d75; }
+/*
+  Wiki 共通の CSS（ナレが管理）。ページは相対パスで読む。
+  構成：1 変数 / 2 土台 / 3 画面の枠 / 4 左右の目次 / 5 本文 / 6 部品 / 7 スライド / 8 TOP / 9 スマホ
+  色とフォントは :root の変数にまとめる。ライトとダークは prefers-color-scheme で切り替える。
+*/
+
+/* ---------- 1 変数 ---------- */
+:root {
+  color-scheme: light dark;
+
+  --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --font-hand: "Klee One", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;   /* スライドの手書き風 */
+  --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+  --bg: #f7f5f0;            /* ページの背景（少し温かい白） */
+  --surface: #ffffff;       /* 本文・スライドの面 */
+  --surface-2: #f0ede6;     /* 表の見出し、コードなど */
+  --text: #2a2d34;
+  --text-muted: #636a75;
+  --line: #e0dcd2;
+  --line-strong: #c9c4b8;
+
+  --accent: #2f7d6d;        /* 基調色（落ち着いた青緑） */
+  --accent-strong: #1f5f52;
+  --accent-soft: #e3f1ed;
+  --on-accent: #ffffff;
+
+  --warn: #b5651d;          /* 注意（琥珀） */
+  --warn-soft: #fbefdc;
+  --mine: #6b4fa3;          /* （私の考え）（紫） */
+  --mine-soft: #eee8f8;
+  --quote: #8a8f98;
+
+  --mk-ink: #2f3a45;        /* グラレコ風の線とマーカー3色。assets/sketch/sketch.mjs と合わせる */
+  --mk-yellow: #ffe27a;
+  --mk-mint: #a6e2cd;
+  --mk-coral: #ffb5a3;
+
+  --shadow: 0 1px 2px rgba(40, 36, 20, .06), 0 6px 24px rgba(40, 36, 20, .07);
+  --shadow-c: rgba(40, 36, 20, .16);
+  --backdrop: rgba(30, 28, 20, .42);
+
+  --radius: 12px;
+  --radius-s: 8px;
+  --bar-h: 52px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171b;
+    --surface: #1c2025;
+    --surface-2: #262b32;
+    --text: #e7e9ec;
+    --text-muted: #9aa2ad;
+    --line: #2f353d;
+    --line-strong: #444c57;
+
+    --accent: #5fc1ad;
+    --accent-strong: #8ad8c6;
+    --accent-soft: #1d3a35;
+    --on-accent: #0f1c19;
+
+    --warn: #e5a35c;
+    --warn-soft: #3a2c1a;
+    --mine: #b9a3ec;
+    --mine-soft: #2b2540;
+    --quote: #6f7782;
+
+    --mk-ink: #e8ebee;
+    --mk-yellow: #6f5c14;
+    --mk-mint: #1f5c4a;
+    --mk-coral: #80392f;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .35);
+    --shadow-c: rgba(0, 0, 0, .5);
+    --backdrop: rgba(0, 0, 0, .6);
+  }
+}
+
+/* ---------- 2 土台 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;           /* 17px */
+  line-height: 1.9;
+  letter-spacing: .02em;
+  line-break: strict;
+  overflow-wrap: break-word;
+  font-feature-settings: "palt" 0;
+}
+a { color: var(--accent-strong); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+img, svg { max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; }
+code, kbd, pre { font-family: var(--font-mono); font-size: .88em; letter-spacing: 0; }
+code { background: var(--surface-2); padding: .1em .4em; border-radius: 5px; }
+pre { background: var(--surface-2); padding: .9rem 1.1rem; border-radius: var(--radius-s); overflow-x: auto; line-height: 1.6; }
+pre code { background: none; padding: 0; }
+kbd { background: var(--surface-2); border: 1px solid var(--line-strong); border-bottom-width: 2px; padding: .05em .4em; border-radius: 5px; }
+
+html.wk-slides, html.wk-slides body { height: 100%; overflow: hidden; }
+
+/* ---------- 3 画面の枠（JS が作る） ---------- */
+.wk-app { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+.wk-bar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: .5rem .75rem; flex-wrap: wrap;
+  min-height: var(--bar-h);
+  padding: .4rem .9rem;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  font-size: .875rem; line-height: 1.4; letter-spacing: .02em;
+}
+.wk-crumbs { display: flex; align-items: center; gap: .4rem; min-width: 0; flex: 1 1 auto; color: var(--text-muted); }
+.wk-crumbs a { color: var(--text-muted); text-decoration: none; white-space: nowrap; }
+.wk-crumbs a:hover { color: var(--accent-strong); text-decoration: underline; }
+.wk-crumbs .sep { color: var(--line-strong); }
+.wk-crumbs .here { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wk-version { color: var(--text-muted); font-size: .8rem; white-space: nowrap; text-decoration: none; padding: .15rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.wk-version:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+.wk-btn {
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  min-height: 36px; padding: .25rem .8rem;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px;
+  font-size: .85rem; line-height: 1.2; white-space: nowrap;
+}
+.wk-btn:hover { border-color: var(--accent); }
+.wk-btn[disabled] { opacity: .4; cursor: default; }
+.wk-menu-btn { display: none; }
+
+.wk-body {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 16.5rem) minmax(0, 1fr) minmax(0, 15rem);
+  gap: 0;
+  width: 100%; max-width: 92rem; margin: 0 auto;
+}
+.wk-app.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr) minmax(0, 15rem); }
+.wk-app.no-left .wk-left { display: none; }
+.wk-app.no-left .wk-menu-btn { display: none !important; }
+.wk-main { grid-column: 2; min-width: 0; padding: 0 1.5rem; }     /* 左の目次が無くても（no-left）真ん中の列に置く */
+.wk-right { grid-column: 3; }
+
+/* ---------- 4 左右の目次 ---------- */
+.wk-side {
+  position: sticky; top: var(--bar-h);
+  align-self: start;
+  max-height: calc(100vh - var(--bar-h)); max-height: calc(100dvh - var(--bar-h));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 1.5rem 1rem 2rem;
+  font-size: .875rem; line-height: 1.55; letter-spacing: .02em;
+}
+.wk-side .panel-title { margin: 0 0 .9rem; font-size: .75rem; letter-spacing: .1em; color: var(--text-muted); font-weight: 600; }
+.wk-side .panel-title a { color: inherit; text-decoration: none; }
+.wk-side .group-title { margin: 1.1rem 0 .35rem; font-size: .8rem; font-weight: 700; color: var(--text); }
+.wk-side ul { list-style: none; margin: 0; padding: 0; }
+.wk-side li { margin: 0; }
+.wk-side a {
+  display: block; padding: .3rem .6rem; margin: 1px 0;
+  color: var(--text-muted); text-decoration: none;
+  border-left: 3px solid transparent; border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.wk-side a:hover { color: var(--text); background: var(--surface-2); }
+.wk-side a[aria-current] { color: var(--accent-strong); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+.wk-side ul ul { margin-left: .75rem; }
+.wk-side ul ul a { font-size: .82rem; padding-top: .2rem; padding-bottom: .2rem; }
+.wk-side .num { display: inline-block; min-width: 1.5em; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.wk-backdrop { display: none; }
+
+/* ---------- 5 本文 ---------- */
+.wk-article { max-width: 46rem; margin: 0 auto; padding: 2.5rem 0 5rem; }
+body > .wk-article { padding-left: 1.25rem; padding-right: 1.25rem; }   /* JS なしのとき */
+.wk-article > section { margin: 0 0 3.5rem; scroll-margin-top: calc(var(--bar-h) + 1rem); }
+.wk-article h2, .wk-article h3, .wk-article figure, .wk-article table { scroll-margin-top: calc(var(--bar-h) + 1rem); }
+
+.eyebrow { margin: 0 0 .5rem; font-size: .8em; font-weight: 600; letter-spacing: .1em; color: var(--accent-strong); }
+.wk-head { margin-bottom: 3rem; }
+.wk-article h1 { margin: 0 0 1.2rem; font-size: 2em; line-height: 1.4; letter-spacing: .01em; font-weight: 700; text-wrap: balance; }
+.wk-article h2 {
+  margin: 0 0 1rem; font-size: 1.5em; line-height: 1.45; font-weight: 700; letter-spacing: .01em; text-wrap: balance;
+  padding-left: .75rem; border-left: 5px solid var(--accent); border-radius: 2px;
+}
+.wk-article h3 { margin: 2rem 0 .6rem; font-size: 1.2em; line-height: 1.5; font-weight: 700; text-wrap: balance; }
+.wk-article h4 { margin: 1.5rem 0 .4rem; font-size: 1.05em; line-height: 1.5; font-weight: 700; }
+.wk-article p { margin: 0 0 1.1rem; text-wrap: pretty; }
+.wk-article ul, .wk-article ol { margin: 0 0 1.1rem; padding-left: 1.5rem; }
+.wk-article li { margin: .25rem 0; }
+.wk-article li > ul, .wk-article li > ol { margin-bottom: .25rem; }
+.wk-article strong { font-weight: 700; }
+.wk-article hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+/* ---------- 6 部品 ---------- */
+
+/* リード：答えを先に書く2〜3文 */
+.lead { margin: 0 0 1rem; font-size: 1.2em; line-height: 1.9; color: var(--text); font-weight: 500; text-wrap: pretty; }
+
+/* 要点の箱 / 注意の箱 */
+.callout { margin: 1.4rem 0; padding: 1rem 1.2rem 1rem 1.25rem; border-radius: var(--radius); border: 1px solid transparent; border-left-width: 5px; }
+.callout > :last-child { margin-bottom: 0; }
+.callout-title { margin: 0 0 .4rem !important; font-weight: 700; font-size: .95em; letter-spacing: .04em; }
+.callout.point { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-left-color: var(--accent); }
+.callout.point .callout-title { color: var(--accent-strong); }
+.callout.caution { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); border-left-color: var(--warn); }
+.callout.caution .callout-title { color: var(--warn); }
+
+/* （私の考え）のラベル。出典のある事実と、書き手の見方を分ける */
+.mine { display: inline-block; margin-right: .35em; padding: 0 .55em; border-radius: 999px; background: var(--mine-soft); color: var(--mine); font-size: .8em; font-weight: 700; line-height: 1.7; letter-spacing: .02em; vertical-align: .05em; white-space: nowrap; }
+p.is-mine, .is-mine > p { padding-left: 1rem; border-left: 3px solid var(--mine); }
+
+/* 用語。初出の語に <dfn>、まとめるときは <dl class="terms"> */
+dfn { font-style: normal; font-weight: 700; background: linear-gradient(transparent 62%, var(--accent-soft) 62%); }
+dl.terms { margin: 1.2rem 0; display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.2rem; }
+dl.terms dt { font-weight: 700; color: var(--accent-strong); }
+dl.terms dd { margin: 0; }
+
+/* 引用 */
+blockquote.quote { margin: 1.4rem 0; padding: .3rem 0 .3rem 1.2rem; border-left: 4px solid var(--quote); color: var(--text); }
+blockquote.quote p { margin: 0 0 .5rem; }
+blockquote.quote footer { font-size: .85em; color: var(--text-muted); }
+blockquote.quote cite { font-style: normal; }
+
+/* 表。幅が足りないときは .table-wrap の中だけ横にスクロールする */
+.table-wrap { margin: 1.4rem 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.table-wrap table { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: .95em; line-height: 1.7; }
+caption { caption-side: top; text-align: left; padding: .7rem 1rem .5rem; font-size: .85em; font-weight: 600; color: var(--text-muted); }
+th, td { padding: .6rem 1rem; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+caption + thead th, thead th { border-top: 0; background: var(--surface-2); font-size: .85em; font-weight: 700; white-space: nowrap; }
+tbody th { font-weight: 700; background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+table.compare td, table.compare th { min-width: 8rem; }
+/* 判定表：条件 → 次の動き */
+table.decision td:first-child { width: 42%; font-weight: 600; }
+table.decision td.next { color: var(--text); }
+table.decision td.next::before { content: "→"; margin-right: .5em; color: var(--accent); font-weight: 700; }
+table.decision thead th:last-child::before { content: "→"; margin-right: .5em; color: var(--accent); }
+
+/* 図 */
+figure.figure { margin: 1.6rem 0; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+figure.figure img, figure.figure svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+/* スマホでは図を縮めすぎず、図の中だけ横にスクロールする */
+@media (max-width: 600px) { figure.figure { overflow-x: auto; } figure.figure img, figure.figure svg { min-width: 560px; } }
+figure.figure figcaption { margin-top: .7rem; font-size: .85em; line-height: 1.6; color: var(--text-muted); text-align: center; }
+
+/* 図の拡大表示（JS が dialog を作る） */
+.wk-zoomable { cursor: zoom-in; }
+figure:has(.wk-zoomable) figcaption::after { content: "（クリックで拡大）"; white-space: nowrap; }
+@media (hover: none) { figure:has(.wk-zoomable) figcaption::after { content: "（タップで拡大）"; } }
+.wk-viewer {
+  width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text);
+}
+.wk-viewer[open] { display: flex; flex-direction: column; }
+.wk-viewer-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; border-bottom: 1px solid var(--line); }
+.wk-viewer-title { margin: 0; min-width: 0; font-size: .85rem; line-height: 1.5; color: var(--text-muted); }
+/* はみ出す図は指でスクロール、ピンチで拡大縮小できる。小さい図は中央に置く */
+.wk-viewer-body { flex: 1 1 auto; min-height: 0; display: flex; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; padding: 12px; }
+.wk-viewer-body > img, .wk-viewer-body > svg { flex: 0 0 auto; margin: auto; max-width: none; }
+html.wk-viewing, html.wk-viewing body { overflow: hidden; }
+
+/* 手順の番号つきの一覧 */
+ol.steps { list-style: none; counter-reset: step; padding: 0; }
+ol.steps > li { counter-increment: step; position: relative; padding-left: 2.6rem; margin: .8rem 0; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: .15rem; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: .85em; font-weight: 700; line-height: 1; letter-spacing: 0; }
+
+/* 変更の履歴・出典 */
+ol.changelog { list-style: none; padding: 0; }
+ol.changelog li { padding: .5rem 0; border-top: 1px solid var(--line); margin: 0; }
+ol.changelog li:last-child { border-bottom: 1px solid var(--line); }
+ol.changelog b { margin-right: .6em; }
+ul.sources { padding-left: 1.2rem; }
+.foot { margin-top: 2rem; font-size: .85em; color: var(--text-muted); }
+
+/* ---------- 7 スライド（<meta name="wiki:layout" content="slides"> のページ） ---------- */
+.wk-app.is-slides { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.wk-app.is-slides .wk-bar { position: relative; flex: 0 0 auto; }
+.wk-app.is-slides .wk-body { min-height: 0; overflow: hidden; }
+.wk-app.is-slides .wk-side { max-height: none; height: 100%; position: static; }
+.wk-app.is-slides .wk-main { padding: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+/* 画面の空きを測る枠。中の article（スライドの箱）を JS が大きさを決め、そのすぐ下に操作を並べる */
+.wk-app.is-slides .wk-stagearea { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 1rem; }
+.wk-app.is-slides .wk-article {
+  position: relative; flex: 0 0 auto; max-width: none; margin: 0; padding: 0;
+  overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--surface);
+}
+
+/* 1枚。決まったデザイン寸法（--dw × --dh、PC は 960 × 540）で組み、JS が --scale で箱に合わせる。
+   今の1枚以外は出さないので、次の1枚は見えない。中でスクロールはしない（はみ出しは JS が警告する） */
+.wk-app.is-slides .wk-slide { display: none; }
+.wk-app.is-slides .wk-slide.is-current {
+  display: flex; flex-direction: column; gap: 18px;
+  position: absolute; left: 0; top: 0;
+  width: var(--dw, 960px); height: var(--dh, 540px);
+  transform-origin: 0 0; transform: scale(var(--scale, 1));
+  margin: 0; padding: 24px 48px 28px; overflow: hidden;
+  font-family: var(--font-hand); font-size: 24px; line-height: 1.6;
+}
+.wk-app.is-slides .wk-slide > * { margin: 0; }
+.wk-app.is-slides .wk-slide p, .wk-app.is-slides .wk-slide li { margin: 0; text-wrap: pretty; }
+.wk-app.is-slides .wk-slide h1, .wk-app.is-slides .wk-slide h2, .wk-app.is-slides .wk-slide h3 { font-weight: 600; word-break: auto-phrase; text-wrap: balance; }
+.wk-app.is-slides .wk-slide h2 { align-self: flex-start; margin: 0; padding: 0 8px; border: 0; font-size: 40px; line-height: 1.35; background: linear-gradient(transparent 64%, var(--mk-yellow) 64% 94%, transparent 94%); }
+.wk-app.is-slides .wk-slide mark { color: inherit; padding: 0 .1em; background: linear-gradient(transparent 62%, var(--mk-yellow) 62% 96%, transparent 96%); }
+
+/* 図：残りの高さいっぱいに、全体が入る大きさで出す。説明文は読み上げ用に残して画面には出さない */
+.wk-app.is-slides .wk-slide figure.figure { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
+.wk-app.is-slides .wk-slide figure.figure picture { display: block; position: absolute; inset: 0; }
+.wk-app.is-slides .wk-slide figure.figure img { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; object-fit: contain; }
+.wk-app.is-slides .wk-slide figure.figure figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wk-app.is-slides .wk-slide figure.figure:has(.wk-zoomable)::after { content: "⤢ 拡大"; position: absolute; right: 0; bottom: 0; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font-family: var(--font-body); font-size: 12px; pointer-events: none; }
+
+/* 手書き風の囲み */
+.wk-app.is-slides .sketch-frame, .wk-app.is-slides .s-compare .col { border: 3px solid var(--mk-ink); border-radius: 250px 14px 220px 14px / 14px 220px 14px 250px; }
+
+/* 型1：表紙（s-cover）。左に題名とリード、右に図 */
+.wk-app.is-slides .s-cover.is-current { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 28px; row-gap: 16px; }
+.wk-app.is-slides .s-cover > .eyebrow { grid-area: 2 / 1; font-size: 20px; }
+.wk-app.is-slides .s-cover > h1 { grid-area: 3 / 1; font-size: 52px; line-height: 1.35; }
+.wk-app.is-slides .s-cover > .lead { grid-area: 4 / 1; font-size: 24px; line-height: 1.7; font-weight: 400; }
+.wk-app.is-slides .s-cover > figure.figure { grid-area: 1 / 2 / -1 / 3; }
+
+/* 型2：大きな図1つ＋短い一言（s-figure） */
+.wk-app.is-slides .wk-slide .say { word-break: auto-phrase; text-wrap: balance; }
+.wk-app.is-slides .s-figure > .say { align-self: center; text-align: center; font-size: 30px; font-weight: 600; }
+
+/* 型3：図と箇条書き3つの左右並び（s-split） */
+.wk-app.is-slides .s-split.is-current { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 36px; }
+.wk-app.is-slides .s-split > h2 { grid-column: 1 / -1; justify-self: start; }
+.wk-app.is-slides .wk-slide ul.points { list-style: none; padding: 0; align-self: center; counter-reset: point; display: grid; gap: 28px; }
+.wk-app.is-slides .wk-slide ul.points li { counter-increment: point; position: relative; padding-left: 62px; font-size: 23px; line-height: 1.5; }
+.wk-app.is-slides .wk-slide ul.points li::before { content: counter(point); position: absolute; left: 0; top: 4px; width: 44px; height: 44px; display: grid; place-items: center; border: 3px solid var(--mk-ink); border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%; background: var(--mk-yellow); font-weight: 600; line-height: 1; }
+.wk-app.is-slides .wk-slide ul.points b { display: block; font-size: 28px; font-weight: 600; }
+
+/* 型4：キーメッセージだけ（s-message）。大きな文字を1〜2行 */
+.wk-app.is-slides .s-message > .message { margin: auto 0 0; text-align: center; font-size: 58px; line-height: 1.7; font-weight: 600; word-break: auto-phrase; text-wrap: balance; }
+.wk-app.is-slides .s-message > .sub { margin: 0 0 auto; text-align: center; font-size: 26px; color: var(--text-muted); }
+
+/* 型5：比較（s-compare）。.cols の中に .col を2〜3つ */
+.wk-app.is-slides .s-compare > .cols { flex: 1 1 0; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px; }
+.wk-app.is-slides .s-compare .col { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 28px; min-height: 0; }
+.wk-app.is-slides .s-compare .col h3 { align-self: center; margin: 0; padding: 0 12px; font-size: 32px; line-height: 1.4; background: linear-gradient(transparent 55%, var(--mk-mint) 55% 95%, transparent 95%); }
+.wk-app.is-slides .s-compare .col:nth-child(2) h3 { background-image: linear-gradient(transparent 55%, var(--mk-coral) 55% 95%, transparent 95%); }
+.wk-app.is-slides .s-compare .col:nth-child(3) h3 { background-image: linear-gradient(transparent 55%, var(--mk-yellow) 55% 95%, transparent 95%); }
+.wk-app.is-slides .s-compare .col .big { text-align: center; font-size: 56px; line-height: 1.2; font-weight: 600; }
+.wk-app.is-slides .s-compare .col ul { padding-left: 1.2em; font-size: 24px; }
+.wk-app.is-slides .s-compare > .say { align-self: center; font-size: 26px; }
+
+/* 型6：まとめ（s-summary）。左に3つの要点、右に図、下に次の一歩 */
+.wk-app.is-slides .s-summary.is-current { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 32px; }
+.wk-app.is-slides .s-summary > h2 { grid-column: 1 / -1; justify-self: start; }
+.wk-app.is-slides .wk-slide ul.recap { grid-area: 2 / 1; align-self: center; list-style: none; padding: 0; display: grid; gap: 22px; }
+.wk-app.is-slides .wk-slide ul.recap li { position: relative; padding-left: 48px; font-size: 27px; line-height: 1.5; }
+.wk-app.is-slides .wk-slide ul.recap li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border: 3px solid var(--mk-ink); border-radius: 8px 12px 7px 11px; background: var(--mk-mint); font-size: 22px; line-height: 1; }
+.wk-app.is-slides .s-summary > figure.figure { grid-area: 2 / 2; }
+.wk-app.is-slides .s-summary > .say { grid-area: 3 / 1 / 4 / -1; justify-self: center; padding: 6px 28px; font-size: 26px; font-weight: 600; }
+
+/* 出典と変更の履歴（s-note）。文章だけの1枚 */
+.wk-app.is-slides .s-note ul, .wk-app.is-slides .s-note ol { font-size: 23px; }
+.wk-app.is-slides .s-note ul { padding-left: 1.2em; }
+.wk-app.is-slides .s-note li { margin: 0 0 8px; }
+.wk-app.is-slides .s-note p { font-size: 23px; }
+
+.wk-slidenav {
+  flex: 0 0 auto; display: none; align-items: center; justify-content: center; gap: .9rem;
+  font-size: .875rem; line-height: 1.4; color: var(--text-muted);
+}
+.wk-app.is-slides .wk-slidenav { display: flex; }
+.wk-slidenav .count { min-width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- 8 TOP のページ（Wiki の TOP、分野の TOP）。一覧は JS が描く ----------
+   分野の TOP は左に分野の目次（4 の部品）、右に説明と最近の更新 */
+.wk-index { display: block; width: 100%; max-width: 60rem; margin: 0 auto; padding: 1.25rem 1.5rem 4rem; }
+/* 見出しまわりは詰めて、一覧を上のほうに出す */
+.wk-index h1 { margin: 0; font-size: 1.5em; line-height: 1.4; font-weight: 700; text-wrap: balance; }
+.wk-index .lead { margin: .15rem 0 0; font-size: .95em; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.wk-index h2 { margin: 1.5rem 0 .6rem; font-size: 1.1em; line-height: 1.5; font-weight: 700; padding-left: .65rem; border-left: 4px solid var(--accent); border-radius: 2px; }
+/* カードは1行に3つ。タブレット幅で2つ、スマホ幅で1つ（9 の区切り） */
+.wk-cards { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.wk-index h2 + .wk-cards { margin-top: 0; }
+.wk-app.is-domain .wk-main { padding: 0; }
+.wk-app.is-domain .wk-index { max-width: 52rem; }
+.wk-cards.wk-recent { grid-template-columns: minmax(0, 1fr); gap: .6rem; }     /* 最近の更新は1列 */
+.wk-recent .wk-card { gap: .2rem; padding: .7rem 1rem; }
+.wk-recent .wk-card-summary { line-height: 1.6; }
+.wk-card-date { font-size: .78em; line-height: 1.6; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.wk-cards li { display: flex; }
+.wk-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.wk-card:hover { border-color: var(--accent); box-shadow: var(--shadow); text-decoration: none; }
+.wk-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.wk-card-title { font-weight: 700; line-height: 1.6; color: var(--accent-strong); word-break: auto-phrase; }
+.wk-card-summary { font-size: .88em; line-height: 1.7; color: var(--text-muted); }
+/* 縦長かスライドかの印、担当の BOT */
+.wk-badge { flex: 0 0 auto; margin-top: .2rem; padding: 0 .65em; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .72rem; font-weight: 700; line-height: 1.8; color: var(--text-muted); white-space: nowrap; }
+.wk-badge.is-slides { border-color: transparent; background: var(--accent-soft); color: var(--accent-strong); }
+.wk-note { margin: 1.5rem 0; font-size: .9em; color: var(--text-muted); }
+
+/* ---------- 9 画面の幅ごとの調整 ---------- */
+/* PC：スライドは中央ではなく、ヘッダーのすぐ下に寄せる。左右の目次は少し狭くして、1枚を大きくする */
+@media (min-width: 1101px) {
+  .wk-app.is-domain .wk-body { grid-template-columns: minmax(0, 16.5rem) minmax(0, 1fr); }
+  .wk-app.is-domain.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr); }
+  .wk-app.is-slides .wk-body { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 14rem); }
+  .wk-app.is-slides.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr) minmax(0, 14rem); }
+  .wk-app.is-slides .wk-stagearea { justify-content: flex-start; padding-top: .6rem; }
+}
+@media (max-width: 1100px) {
+  .wk-body, .wk-app.no-left .wk-body { grid-template-columns: minmax(0, 1fr); }
+  .wk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-menu-btn { display: inline-flex; }
+  .wk-main { grid-column: 1; padding: 0 1.1rem; }
+  .wk-app.is-slides .wk-main { padding: 0; }
+
+  .wk-side {
+    position: fixed; z-index: 50; top: 0; bottom: 0; height: auto; max-height: none; align-self: stretch;
+    width: min(20rem, 86vw); padding: 1.2rem 1rem 2rem;
+    background: var(--surface); box-shadow: var(--shadow);
+    transition: transform .22s ease;
+  }
+  .wk-app.is-slides .wk-side { position: fixed; height: auto; }
+  .wk-left { left: 0; transform: translateX(-105%); }
+  .wk-right { right: 0; transform: translateX(105%); }
+  .wk-app.open-left .wk-left, .wk-app.open-right .wk-right { transform: none; }
+  .wk-app.no-left .wk-left { display: none; }
+  .wk-app.open-left .wk-backdrop, .wk-app.open-right .wk-backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: var(--backdrop); border: 0; }
+  @media (prefers-reduced-motion: reduce) { .wk-side { transition: none; } }
+}
+@media (max-width: 600px) {
+  body { font-size: 1rem; line-height: 1.85; }
+  .wk-bar { padding: .35rem .6rem; gap: .35rem .5rem; }
+  .wk-crumbs { order: 5; flex: 1 1 100%; font-size: .8rem; }
+  .wk-btn { padding-left: .65rem; padding-right: .65rem; }
+  .wk-main { padding: 0 1rem; }
+  .wk-article { padding-top: 1.5rem; }
+  .wk-article h1 { font-size: 1.6em; }
+  .wk-article h2 { font-size: 1.3em; }
+  .wk-index { padding: .9rem 1rem 3rem; }
+  .wk-index h1 { font-size: 1.35em; }
+  .wk-cards { grid-template-columns: minmax(0, 1fr); }
+  .wk-app.is-index .wk-crumbs { order: 0; }
+  .lead { font-size: 1.08em; }
+  dl.terms { grid-template-columns: 1fr; gap: .1rem; }
+  dl.terms dd { margin-bottom: .6rem; }
+  th, td { padding: .5rem .7rem; }
+  table.decision td:first-child { width: auto; min-width: 9rem; }
+  .wk-app.is-slides .wk-stagearea { padding: .6rem; }
+
+  /* スマホのスライド：縦長の1枚（デザイン寸法は少なくとも 370 × 600）。左右並びは上下にする */
+  .wk-app.is-slides .wk-slide.is-current { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; font-size: 18px; }
+  .wk-app.is-slides .wk-slide h2 { font-size: 28px; }
+  .wk-app.is-slides .s-cover > .eyebrow { font-size: 15px; }
+  .wk-app.is-slides .s-cover > h1 { font-size: 34px; }
+  .wk-app.is-slides .s-cover > .lead { font-size: 18px; }
+  .wk-app.is-slides .s-figure > .say { font-size: 22px; }
+  .wk-app.is-slides .wk-slide ul.points { align-self: stretch; gap: 12px; }
+  .wk-app.is-slides .wk-slide ul.points li { padding-left: 48px; font-size: 16px; }
+  .wk-app.is-slides .wk-slide ul.points li::before { width: 34px; height: 34px; font-size: 17px; }
+  .wk-app.is-slides .wk-slide ul.points b { font-size: 21px; }
+  .wk-app.is-slides .s-message > .message { font-size: 38px; }
+  .wk-app.is-slides .s-message > .sub { font-size: 19px; }
+  .wk-app.is-slides .s-compare > .cols { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: minmax(0, 1fr); gap: 14px; }
+  .wk-app.is-slides .s-compare .col { justify-content: center; gap: 4px; padding: 10px 18px; }
+  .wk-app.is-slides .s-compare .col h3 { font-size: 23px; }
+  .wk-app.is-slides .s-compare .col .big { font-size: 34px; }
+  .wk-app.is-slides .s-compare .col ul { font-size: 17px; line-height: 1.5; }
+  .wk-app.is-slides .s-compare > .say { font-size: 18px; }
+  .wk-app.is-slides .wk-slide ul.recap { align-self: stretch; gap: 10px; }
+  .wk-app.is-slides .wk-slide ul.recap li { padding-left: 38px; font-size: 19px; }
+  .wk-app.is-slides .wk-slide ul.recap li::before { width: 26px; height: 26px; font-size: 17px; }
+  .wk-app.is-slides .s-summary > .say { align-self: center; padding: 4px 16px; font-size: 18px; text-align: center; }
+  .wk-app.is-slides .s-note ul, .wk-app.is-slides .s-note ol, .wk-app.is-slides .s-note p { font-size: 17px; }
+}
+
+@media print {
+  .wk-bar, .wk-side, .wk-slidenav, .wk-backdrop { display: none !important; }
+  .wk-body { display: block; }
+}

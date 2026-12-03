@@ -1,0 +1,51 @@
+# 手書き風（D2 の sketch モード）の共通設定。build.sh --sketch が、図の .d2 の前につなげる。
+# 自動で配置する流れ図を手書き風にしたいときに使う。人物・吹き出し・マーカーを自由に置く
+# グラレコ風の図は assets/sketch/ を使う。色は assets/sketch/sketch.mjs と合わせる。
+vars: {
+  d2-config: {
+    sketch: true
+    layout-engine: elk
+    theme: 0
+    dark-theme: 200
+    pad: 16
+    theme-overrides: {
+      B1: "#2f3a45"
+      B2: "#2f3a45"
+      B3: "#ffe27a"
+      B4: "#ffe27a"
+      B5: "#fff0b3"
+      B6: "#fffaf0"
+      N1: "#2f3a45"
+      N2: "#2f3a45"
+      N4: "#ffb5a3"
+      N7: "#ffffff"
+      AA2: "#2f3a45"
+      AA4: "#a6e2cd"
+      AA5: "#dcf3ea"
+      AB4: "#ffb5a3"
+      AB5: "#ffe2da"
+    }
+    dark-theme-overrides: {
+      B1: "#e8ebee"
+      B2: "#e8ebee"
+      B3: "#6f5c14"
+      B4: "#6f5c14"
+      B5: "#4d4214"
+      B6: "#262b32"
+      N1: "#e8ebee"
+      N2: "#e8ebee"
+      N4: "#80392f"
+      N7: "#1c2025"
+      AA2: "#e8ebee"
+      AA4: "#1f5c4a"
+      AA5: "#183f35"
+      AB4: "#80392f"
+      AB5: "#512c28"
+    }
+  }
+}
+**.style.font-size: 24
+(** -> **)[*].style: {
+  font-size: 22
+  stroke-width: 3
+}

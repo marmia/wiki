@@ -1,0 +1,70 @@
+# Wiki 共通の D2 設定。assets/wiki.css の色に合わせる。
+# build.sh が、各図の .d2 の前にこのファイルをつなげて D2 に渡す。
+# D2 の色の記号：B1 = 線と矢印、B5 = 強調の塗り、B6 = 箱の塗り、N1 = 文字、N2 = 線のラベル、N7 = 背景
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 0
+    dark-theme: 200
+    pad: 16
+    data: {
+      elk-nodeNodeBetweenLayers: 44
+    }
+    theme-overrides: {
+      B1: "#2f7d6d"
+      B2: "#2f7d6d"
+      B3: "#9fd0c5"
+      B4: "#bfe0d8"
+      B5: "#cfe8e1"
+      B6: "#eef7f4"
+      N1: "#2a2d34"
+      N2: "#636a75"
+      N3: "#9aa0a8"
+      N4: "#cfe8e1"
+      N5: "#d9dde2"
+      N6: "#eceef1"
+      N7: "#ffffff"
+    }
+    dark-theme-overrides: {
+      B1: "#5fc1ad"
+      B2: "#5fc1ad"
+      B3: "#3d7568"
+      B4: "#2b514a"
+      B5: "#1d3a35"
+      B6: "#23302d"
+      N1: "#e7e9ec"
+      N2: "#9aa2ad"
+      N3: "#6f7782"
+      N4: "#1d3a35"
+      N5: "#2f353d"
+      N6: "#262b32"
+      N7: "#1c2025"
+    }
+  }
+}
+
+# 全体の見た目
+style.font-size: 26
+# 線のラベルも同じ大きさにする（D2 の初期値は小さい）
+(** -> **)[*].style: {
+  font-size: 22
+  italic: false
+}
+
+classes: {
+  step: {
+    style: {
+      bold: false
+      font-size: 26
+      border-radius: 8
+      stroke-width: 2
+    }
+  }
+  choice: {
+    style: {
+      bold: false
+      font-size: 26
+      stroke-width: 2
+    }
+  }
+}

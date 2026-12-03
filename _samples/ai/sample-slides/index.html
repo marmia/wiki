@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>毎朝のふりかえりを回す手順（スライド） | AI | Wiki</title>
+<meta name="wiki:domain" content="ai">
+<meta name="wiki:type" content="howto">
+<meta name="wiki:layout" content="slides">
+<meta name="wiki:version" content="1">
+<meta name="wiki:updated" content="2026-12-03">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../assets/wiki.css">
+<script src="../../../assets/wiki.js" defer></script>
+</head>
+<body>
+<article class="wk-article">
+
+<header id="cover" class="s-cover">
+  <p class="eyebrow">設計・手順 ／ AI ／ 見本スライド</p>
+  <h1 id="title">毎朝のふりかえりを回す手順（スライド）</h1>
+  <p class="lead">昨日の記録をエージェントが仕分ける。今日の3つは人が選ぶ。毎朝5分。</p>
+  <figure id="hero-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="hero-tall.svg"><img src="hero.svg" alt="朝、「今日は何から？」と考えている人"></picture>
+    <figcaption>朝の最初の問い</figcaption>
+  </figure>
+</header>
+
+<section id="flow" class="s-figure">
+  <h2 id="flow-title">全体の流れ</h2>
+  <figure id="flow-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="flow-tall.svg"><img src="flow.svg" alt="昨日の記録を渡すと、エージェントが終わった・持ち越し・わからないに仕分け、人が3つ選ぶ"></picture>
+    <figcaption>図1 毎朝のふりかえりの流れ</figcaption>
+  </figure>
+  <p class="say">仕分けは<mark>エージェント</mark>、選ぶのは<mark>人</mark></p>
+</section>
+
+<section id="sort" class="s-split">
+  <h2 id="sort-title">仕分けは3つだけ</h2>
+  <figure id="sort-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="sort-tall.svg"><img src="sort.svg" alt="仕分けの3つ：終わった、持ち越し、わからない"></picture>
+    <figcaption>図2 仕分けの3つ</figcaption>
+  </figure>
+  <ul class="points">
+    <li><b>終わった</b>今日の候補から外す</li>
+    <li><b>持ち越し</b>今日の候補に戻す</li>
+    <li><b>わからない</b>10秒で決める。無理なら捨てる</li>
+  </ul>
+</section>
+
+<section id="key" class="s-message">
+  <h2 id="key-title">これだけは守る</h2>
+  <p class="message">決めるのは<mark>人</mark>。<br>選ぶのは<mark>3つ</mark>まで。</p>
+  <p class="sub">4つ目は、明日の自分に任せる</p>
+</section>
+
+<section id="compare" class="s-compare">
+  <h2 id="compare-title">毎朝か、週に1回か</h2>
+  <div class="cols">
+    <div class="col">
+      <h3 id="compare-daily">毎朝</h3>
+      <p class="big">5分</p>
+      <ul><li>翌日には気づく</li><li>前日の続きが多い人に</li></ul>
+    </div>
+    <div class="col">
+      <h3 id="compare-weekly">週に1回</h3>
+      <p class="big">30分</p>
+      <ul><li>最大6日遅れる</li><li>仕事が毎日ばらばらの人に</li></ul>
+    </div>
+  </div>
+  <p class="say"><span class="mine">（私の考え）</span>まず2週間、毎朝で試す</p>
+</section>
+
+<section id="summary" class="s-summary">
+  <h2 id="summary-title">まとめ</h2>
+  <ul class="recap">
+    <li>渡すのは昨日の記録だけ</li>
+    <li>仕分けは3つ</li>
+    <li>選んだ3つを1行で残す</li>
+  </ul>
+  <figure id="loop-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="loop-tall.svg"><img src="loop.svg" alt="集める、仕分ける、選ぶ、残すを毎朝5分でくり返す輪"></picture>
+    <figcaption>図3 毎朝の輪</figcaption>
+  </figure>
+  <p class="say sketch-frame">次の一歩：今夜、記録を1行残す</p>
+</section>
+
+<section id="sources" class="s-note">
+  <h2 id="sources-title">出典</h2>
+  <p>Wiki のスライドの型と図を確かめる見本で、内容は架空。</p>
+  <ul>
+    <li><a href="https://roughjs.com">Rough.js（手書き風の線で描く道具）</a></li>
+    <li><a href="https://fonts.google.com/specimen/Klee+One">Klee One（手書き風の日本語フォント）</a></li>
+  </ul>
+</section>
+
+<section id="changelog" class="s-note">
+  <h2 id="changelog-title">変更の履歴</h2>
+  <ol class="changelog">
+    <li><b>第1版</b> 2026-12-03：見本として作成</li>
+  </ol>
+</section>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  スライドの雛形。コピーして <分野>/<ページ>/index.html にする。
+  縦長の記事（page-*.html）を後から変換するのではなく、最初からスライドとして書く。
+
+  書き方の決まり
+  - 1つの section が1枚。枠の中でスクロールはしない。入りきらない分は切れて見えなくなる
+  - はみ出すとブラウザのコンソールに「[wiki] スライド … はみ出しています」と出る。
+    PC 幅（1440px）とスマホ幅（390px）の両方で全部の枚を開き、警告が無いことを確かめる
+  - 直すのは書く量。文字を小さくしない。足りないときは枚を分ける
+  - 図を主役にして、文字は短く。図はグラレコ風にする（assets/sketch/README.md）
+  - 図は横長 <名前>.svg（PC）と縦長 <名前>-tall.svg（スマホ）の2つを作り、picture で出し分ける
+  - すべての h2、h3、figure に id を付ける。英小文字とハイフンで、一度公開したら変えない
+  - 右の題名の一覧は h2 から作られる。どの枚にも h2 を付ける（表紙は h1）
+  - 作業スペースの report/<ページ>/index.html として書くときは、作業スペースのルートで ln -s ~/Documents/wiki/assets assets を一度実行する
+  - 出典（id="sources"）と変更の履歴（id="changelog"）の枚は必須
+  - 版を上げるときは、wiki:version と wiki:updated、toc.json、変更の履歴の3か所をそろえる
+
+  1枚の型（section の class）と、書く量の目安
+    s-cover    表紙。題名、リード2〜3文（短く）、右に小さな図
+    s-figure   大きな図1つ ＋ 短い一言1行
+    s-split    図 ＋ 箇条書き3つ（見出し語 ＋ 15字くらい）の左右並び。スマホでは上下
+    s-message  キーメッセージだけ。大きな文字1〜2行（1行10字くらい）
+    s-compare  比較。.col を2〜3つ。各 .col は見出し、大きな数字か語、箇条書き2つ
+    s-summary  まとめ。要点3つ ＋ 図 ＋ 次の一歩1行
+    s-note     出典と変更の履歴。数行まで
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{題名} | {分野名} | Wiki</title>
+<meta name="wiki:domain" content="{分野の id。例：ai}">
+<meta name="wiki:type" content="{explain / howto / compare / research}">
+<meta name="wiki:layout" content="slides">
+<meta name="wiki:version" content="1">
+<meta name="wiki:updated" content="{YYYY-MM-DD}">
+<!-- 手書き風の字（本文用）。図の中の字は SVG に埋め込まれる -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/wiki.css">
+<script src="../../assets/wiki.js" defer></script>
+</head>
+<body>
+<article class="wk-article">
+
+<!-- 型1：表紙。必ず header にする -->
+<header id="cover" class="s-cover">
+  <p class="eyebrow">{型の名前} ／ {分野名}</p>
+  <h1 id="title">{題名}</h1>
+  <p class="lead">{答えを先に。2〜3の短い文}</p>
+  <figure id="hero-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="hero-tall.svg"><img src="hero.svg" alt="{図の中身を1文で}"></picture>
+    <figcaption>{図の題}</figcaption>
+  </figure>
+</header>
+
+<!-- 型2：大きな図1つ ＋ 短い一言。figcaption は画面に出ない（読み上げと拡大表示の題になる）。
+     図はタップかクリックで拡大できる（wiki.js が付ける） -->
+<section id="overview" class="s-figure">
+  <h2 id="overview-title">{見出し}</h2>
+  <figure id="overview-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="overview-tall.svg"><img src="overview.svg" alt="{図の中身を1文で}"></picture>
+    <figcaption>図1 {図の題}</figcaption>
+  </figure>
+  <!-- <mark> でマーカーを引く。1枚に1〜2か所まで -->
+  <p class="say">{一言}<mark>{強調する語}</mark></p>
+</section>
+
+<!-- 型3：図と箇条書き3つの左右並び。順番は h2 → figure → ul.points -->
+<section id="points" class="s-split">
+  <h2 id="points-title">{見出し}</h2>
+  <figure id="points-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="points-tall.svg"><img src="points.svg" alt="{図の中身を1文で}"></picture>
+    <figcaption>図2 {図の題}</figcaption>
+  </figure>
+  <ul class="points">
+    <li><b>{見出し語1}</b>{短い説明}</li>
+    <li><b>{見出し語2}</b>{短い説明}</li>
+    <li><b>{見出し語3}</b>{短い説明}</li>
+  </ul>
+</section>
+
+<!-- 型4：キーメッセージだけ。h2 は一覧に出る短い題。p.sub は無くてもよい -->
+<section id="key" class="s-message">
+  <h2 id="key-title">{短い題}</h2>
+  <p class="message">{1行目}<mark>{語}</mark><br>{2行目}</p>
+  <p class="sub">{補足を1行}</p>
+</section>
+
+<!-- 型5：比較。.col は2〜3つ。3つにするときは箇条書きを短くする -->
+<section id="compare" class="s-compare">
+  <h2 id="compare-title">{見出し}</h2>
+  <div class="cols">
+    <div class="col">
+      <h3 id="compare-a">{案A}</h3>
+      <p class="big">{数字か語}</p>
+      <ul><li>{短い特徴}</li><li>{短い特徴}</li></ul>
+    </div>
+    <div class="col">
+      <h3 id="compare-b">{案B}</h3>
+      <p class="big">{数字か語}</p>
+      <ul><li>{短い特徴}</li><li>{短い特徴}</li></ul>
+    </div>
+  </div>
+  <!-- 書き手の見方には（私の考え）を付ける -->
+  <p class="say"><span class="mine">（私の考え）</span>{推奨を1行}</p>
+</section>
+
+<!-- 型6：まとめ。順番は h2 → ul.recap → figure → p.say -->
+<section id="summary" class="s-summary">
+  <h2 id="summary-title">まとめ</h2>
+  <ul class="recap">
+    <li>{要点1}</li>
+    <li>{要点2}</li>
+    <li>{要点3}</li>
+  </ul>
+  <figure id="summary-figure" class="figure">
+    <picture><source media="(max-width: 600px)" srcset="summary-tall.svg"><img src="summary.svg" alt="{図の中身を1文で}"></picture>
+    <figcaption>図3 {図の題}</figcaption>
+  </figure>
+  <p class="say sketch-frame">次の一歩：{1行}</p>
+</section>
+
+<!-- 出典（必須）。原文の控えは載せず、リンクだけ。多いときは枚を分ける（id は sources-2 など） -->
+<section id="sources" class="s-note">
+  <h2 id="sources-title">出典</h2>
+  <ul>
+    <li><a href="{URL}">{出典の名前}</a>（{時点}）</li>
+  </ul>
+</section>
+
+<!-- 変更の履歴（必須）。新しい順。1枚に入らなくなったら、古い版は「それより前は git の履歴」とまとめる -->
+<section id="changelog" class="s-note">
+  <h2 id="changelog-title">変更の履歴</h2>
+  <ol class="changelog">
+    <li><b>第1版</b> {YYYY-MM-DD}：公開</li>
+  </ol>
+</section>
+
+</article>
+</body>
+</html>
