@@ -4,7 +4,7 @@
   左の目次と「最近の更新」は同じフォルダーの toc.json から wiki.js が描くので、ページを足しても、このファイルは直さない。
   toc.json の各ページ：slug、title、summary、type、layout（scroll か slides。省くと scroll）、updated（YYYY-MM-DD）、version
   「最近の更新」は updated の新しい順に5件。updated が無いページは出ない（左の目次には出る）
-  - 確かめ方：リポジトリのルートで python3 -m http.server 8765 を実行する。使用中なら別の番号（例 8766）にする。http://localhost:<番号>/ から開く
+  確かめ方：リポジトリのルートで python3 -m http.server 8765 を実行する。使用中なら別の番号（例 8766）にする。http://localhost:<番号>/ から開く
   パンくずは wiki.js が作る。このファイルは <分野>/ にあるので、assets へは ../assets/
 -->
 <html lang="ja">
