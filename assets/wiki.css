@@ -378,11 +378,13 @@ ul.sources { padding-left: 1.2rem; }
 .wk-slidenav .count { min-width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* ---------- 8 TOP のページ（Wiki の TOP、分野の TOP）。一覧は JS が描く ---------- */
-.wk-index { display: block; width: 100%; max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
-.wk-index h1 { margin: 0 0 1rem; font-size: 2em; line-height: 1.4; font-weight: 700; text-wrap: balance; }
-.wk-index h2 { margin: 2.5rem 0 1rem; font-size: 1.25em; line-height: 1.5; font-weight: 700; padding-left: .75rem; border-left: 5px solid var(--accent); border-radius: 2px; }
-.wk-index .lead { text-wrap: pretty; }
-.wk-cards { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.wk-index { display: block; width: 100%; max-width: 60rem; margin: 0 auto; padding: 1.25rem 1.5rem 4rem; }
+/* 見出しまわりは詰めて、一覧を上のほうに出す */
+.wk-index h1 { margin: 0; font-size: 1.5em; line-height: 1.4; font-weight: 700; text-wrap: balance; }
+.wk-index .lead { margin: .15rem 0 0; font-size: .95em; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.wk-index h2 { margin: 1.5rem 0 .6rem; font-size: 1.1em; line-height: 1.5; font-weight: 700; padding-left: .65rem; border-left: 4px solid var(--accent); border-radius: 2px; }
+/* カードは1行に3つ。タブレット幅で2つ、スマホ幅で1つ（9 の区切り） */
+.wk-cards { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
 .wk-index h2 + .wk-cards { margin-top: 0; }
 .wk-cards li { display: flex; }
 .wk-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
@@ -404,6 +406,7 @@ ul.sources { padding-left: 1.2rem; }
 }
 @media (max-width: 1100px) {
   .wk-body, .wk-app.no-left .wk-body { grid-template-columns: minmax(0, 1fr); }
+  .wk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wk-menu-btn { display: inline-flex; }
   .wk-main { grid-column: 1; padding: 0 1.1rem; }
   .wk-app.is-slides .wk-main { padding: 0; }
@@ -431,8 +434,9 @@ ul.sources { padding-left: 1.2rem; }
   .wk-article { padding-top: 1.5rem; }
   .wk-article h1 { font-size: 1.6em; }
   .wk-article h2 { font-size: 1.3em; }
-  .wk-index { padding: 1.5rem 1rem 4rem; }
-  .wk-index h1 { font-size: 1.6em; }
+  .wk-index { padding: .9rem 1rem 3rem; }
+  .wk-index h1 { font-size: 1.35em; }
+  .wk-cards { grid-template-columns: minmax(0, 1fr); }
   .wk-app.is-index .wk-crumbs { order: 0; }
   .lead { font-size: 1.08em; }
   dl.terms { grid-template-columns: 1fr; gap: .1rem; }
