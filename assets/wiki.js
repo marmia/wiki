@@ -1,7 +1,9 @@
 /*
   Wiki 共通の JS（ナレが管理）。素の JS で、ビルドの道具は使わない。
   やること：
-    - 縦長 / スライドの切り替え（既定は <meta name="wiki:layout">）
+    - <meta name="wiki:layout"> を見て、縦長（scroll）かスライド（slides）で表示する。
+      どちらで作るかはページを作るときに決める。読む人が切り替える仕組みは無い
+    - スライド：1つの節を1枚にして今の1枚だけを出す。はみ出したらコンソールに警告を出す
     - 左：分野の目次（../toc.json）、右：ページの目次 / スライドの題名の一覧
     - 上部：パンくず、版の表示
     - スマホ：左右をドロワーで引き出す
@@ -42,9 +44,8 @@
   var domainId = meta('domain');
   var version = meta('version');
   var updated = meta('updated');
-  var defaultLayout = meta('layout') === 'slides' ? 'slides' : 'scroll';
+  var isSlides = meta('layout') === 'slides';
   var slug = decodeURIComponent(location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop());
-  var storeKey = 'wiki:layout:' + location.pathname.replace(/index\.html$/, '');
 
   // 見出しに id が無いときの保険（本来は書き手が付ける）
   var autoId = 0;
@@ -98,21 +99,11 @@
     v.title = '変更の履歴を見る';
     crumbs.appendChild(v);
   }
-  var seg = el('div', 'wk-seg');
-  seg.setAttribute('role', 'group');
-  seg.setAttribute('aria-label', '見せ方');
-  var segScroll = el('button', null, '縦長');
-  var segSlides = el('button', null, 'スライド');
-  segScroll.type = segSlides.type = 'button';
-  seg.appendChild(segScroll);
-  seg.appendChild(segSlides);
-  var rightBtn = el('button', 'wk-btn', '目次');
+  var rightBtn = el('button', 'wk-btn wk-menu-btn', isSlides ? 'スライド一覧' : '目次');
   rightBtn.type = 'button';
-  rightBtn.className = 'wk-btn wk-menu-btn';
 
   bar.appendChild(leftBtn);
   bar.appendChild(crumbs);
-  bar.appendChild(seg);
   bar.appendChild(rightBtn);
 
   // スライドの下の操作
@@ -135,6 +126,8 @@
   app.appendChild(body);
   app.appendChild(backdrop);
   doc.body.insertBefore(app, doc.body.firstChild);
+  app.classList.toggle('is-slides', isSlides);
+  doc.documentElement.classList.toggle('wk-slides', isSlides);
 
   /* ---------- 左：分野の目次 ---------- */
   var tocUrl = new URL('../toc.json', location.href);
@@ -170,7 +163,7 @@
   function renderRight() {
     right.textContent = '';
     tocLinks = [];
-    if (mode === 'slides') {
+    if (isSlides) {
       right.appendChild(el('p', 'panel-title', 'スライド（' + slides.length + ' 枚）'));
       var ul = el('ul');
       slides.forEach(function (s, i) {
@@ -219,7 +212,7 @@
   /* 縦長：スクロール位置に合わせて今の節を強調 */
   var spyQueued = false;
   function spy() {
-    if (mode !== 'scroll' || !tocLinks.length) return;
+    if (isSlides || !tocLinks.length) return;
     var line = bar.offsetHeight + 90;
     var active = tocLinks[0];
     for (var i = 0; i < tocLinks.length; i++) {
@@ -243,72 +236,18 @@
     requestAnimationFrame(function () { spyQueued = false; spy(); });
   }, { passive: true });
 
-  /* ---------- 見せ方の切り替え ---------- */
-  var mode = 'scroll';
+  /* ---------- スライドの表示と移動 ---------- */
   var cur = 0;
 
-  function slideAtViewport() {
-    // 縦長で今見ている節の番号
-    var line = bar.offsetHeight + 90, idx = 0;
-    slides.forEach(function (s, i) { if (s.el.getBoundingClientRect().top <= line) idx = i; });
-    return idx;
-  }
-
-  function setMode(next, opts) {
-    opts = opts || {};
-    if (next === mode && opts.init !== true) return;
-    var from = mode;
-    mode = next;
-    var isSlides = mode === 'slides';
-    app.classList.toggle('is-slides', isSlides);
-    doc.documentElement.classList.toggle('wk-slides', isSlides);
-    segScroll.setAttribute('aria-pressed', String(!isSlides));
-    segSlides.setAttribute('aria-pressed', String(isSlides));
-    rightBtn.textContent = isSlides ? 'スライド一覧' : '目次';
-    closeDrawers();
-
-    if (isSlides) {
-      if (opts.slide != null) cur = opts.slide;
-      else if (from === 'scroll' && !opts.init) cur = slideAtViewport();
-      article.style.removeProperty('width');
-      article.style.removeProperty('height');
-      renderRight();
-      show(cur, { scrollTo: opts.target });
-      fit();
-    } else {
-      article.style.width = article.style.height = '';
-      article.classList.remove('is-narrow');
-      ['--dw', '--dh', '--scale', '--sfs'].forEach(function (p) { article.style.removeProperty(p); });
-      slides.forEach(function (s) { s.el.classList.remove('is-current'); });
-      renderRight();
-      if (!opts.init && from === 'slides') {
-        window.scrollTo(0, 0);
-        var t = slides[cur].el;
-        window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8);
-      }
-    }
-    if (opts.persist) safe(function () { localStorage.setItem(storeKey, mode); });
-  }
-
-  segScroll.addEventListener('click', function () { setMode('scroll', { persist: true }); });
-  segSlides.addEventListener('click', function () { setMode('slides', { persist: true }); });
-
-  /* ---------- スライドの表示と移動 ---------- */
-  function show(i, opts) {
-    opts = opts || {};
+  function show(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach(function (s, k) { s.el.classList.toggle('is-current', k === cur); });
-    var slide = slides[cur].el;
-    slide.scrollTop = 0;
-    if (opts.scrollTo && slide.contains(opts.scrollTo) && opts.scrollTo !== slide) {
-      var scale = parseFloat(article.style.getPropertyValue('--scale')) || 1;
-      slide.scrollTop = (opts.scrollTo.getBoundingClientRect().top - slide.getBoundingClientRect().top) / scale - 12;
-    }
     counter.textContent = (cur + 1) + ' / ' + slides.length;
     prevBtn.disabled = cur === 0;
     nextBtn.disabled = cur === slides.length - 1;
     markSlide();
-    if (history.replaceState) safe(function () { history.replaceState(null, '', '#' + slides[cur].id); });
+    safe(function () { history.replaceState(null, '', '#' + slides[cur].id); });
+    checkSlide(cur);
   }
   function markSlide() {
     right.querySelectorAll('a[data-index]').forEach(function (a) {
@@ -318,16 +257,16 @@
       } else a.removeAttribute('aria-current');
     });
   }
-  function go(i) { if (mode === 'slides') show(i); }
+  function go(i) { if (isSlides) show(i); }
   prevBtn.addEventListener('click', function () { go(cur - 1); });
   nextBtn.addEventListener('click', function () { go(cur + 1); });
 
-  /* 画面の空きに1枚を収める。
-     PC など：16:9 の箱。内側は --dw × --dh のデザイン寸法で組み、--scale で縮める。
-     スマホ幅（600px 以下）：空きいっぱいの縦長の箱。縮めずに組む */
+  /* 画面の空きに1枚を収める。中身は決まったデザイン寸法で組み、--scale で拡大・縮小する。
+       PC など：16:9 の箱。デザイン寸法は 960 × 540
+       スマホ幅（600px 以下）：空きいっぱいの縦長の箱。デザイン寸法は少なくとも 370 × 600 */
   var phone = window.matchMedia('(max-width: 600px)');   // wiki.css の区切りと合わせる
   function fit() {
-    if (mode !== 'slides') return;
+    if (!isSlides) return;
     var cs = getComputedStyle(area);
     var W = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var H = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -340,25 +279,73 @@
     }
     sw = Math.floor(sw); sh = Math.floor(sh);
     var iw = sw - 2, ih = sh - 2;             // 枠線 1px ずつを引いた中身
-    var narrow = iw < 600;                    // 箱が小さいときは、縮め方をゆるめる
-    var dw = phone.matches ? iw : Math.min(1280, Math.round(iw * (narrow ? 1.2 : 1.5)));
-    var scale = iw / dw;
+    var scale = phone.matches ? Math.min(iw / 370, ih / 600) : iw / 960;
     article.style.width = sw + 'px';
     article.style.height = sh + 'px';
-    article.style.setProperty('--dw', dw + 'px');
+    article.style.setProperty('--dw', (iw / scale) + 'px');
     article.style.setProperty('--dh', (ih / scale) + 'px');
     article.style.setProperty('--scale', String(scale));
-    article.style.setProperty('--sfs', (phone.matches ? 16 : dw >= 1000 ? 20 : narrow ? 17 : 18) + 'px');
-    article.classList.toggle('is-narrow', narrow);
   }
-  window.addEventListener('resize', fit);
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(area);
+
+  /* ---------- はみ出しの検査（書き手向け） ---------- */
+  // スライドは枠の中でスクロールしない。入りきらない分は切れるので、コンソールに警告を出して気づけるようにする
+  var warned = {};
+  function checkSlide(i) {
+    var item = slides[i];
+    var slide = item.el;
+    var shown = slide.classList.contains('is-current');
+    if (!shown) slide.classList.add('is-current');
+    var box = slide.getBoundingClientRect();
+    var cs = getComputedStyle(slide);
+    var scale = box.width / slide.offsetWidth || 1;
+    var right_ = box.right - parseFloat(cs.paddingRight) * scale;
+    var bottom = box.bottom - parseFloat(cs.paddingBottom) * scale;
+    var top = box.top + parseFloat(cs.paddingTop) * scale;
+    var overX = 0, overY = 0, small = false;
+    slide.querySelectorAll('*').forEach(function (n) {
+      if (n.closest('svg') || n.tagName === 'SOURCE') return;
+      var r = n.getBoundingClientRect();
+      if (n.tagName === 'IMG' && r.height <= 1) small = true;   // 文章に押されて図がつぶれた
+      if (r.width <= 1 || r.height <= 1) return;     // 画面に出さないもの
+      overX = Math.max(overX, (r.right - right_) / scale);
+      overY = Math.max(overY, (r.bottom - bottom) / scale, (top - r.top) / scale);
+      if (n.tagName === 'IMG' && n.complete && n.naturalWidth) {
+        var drawn = Math.min(r.width / n.naturalWidth, r.height / n.naturalHeight) / scale;
+        if (drawn < 0.6) small = true;
+      }
+    });
+    if (!shown) slide.classList.remove('is-current');
+    var problems = [];
+    if (overY > 2 || overX > 2) problems.push('枠からはみ出しています（縦 ' + Math.max(0, Math.round(overY)) + 'px、横 ' + Math.max(0, Math.round(overX)) + 'px）');
+    if (small) problems.push('図が小さくなりすぎています');
+    if (!problems.length) { delete slide.dataset.overflow; return; }
+    slide.dataset.overflow = problems.join('。');
+    var message = '[wiki] スライド ' + (i + 1) + '「' + item.title + '」(#' + item.id + ')：' + problems.join('。') + '。書く量を減らしてください';
+    if (!warned[message]) { warned[message] = true; console.warn(message); }
+  }
+  function checkAll() {
+    if (!isSlides) return;
+    for (var i = 0; i < slides.length; i++) checkSlide(i);
+  }
+  var checkTimer = null;
+  function refit() {
+    fit();
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(checkAll, 300);
+  }
+  if (isSlides) {
+    window.addEventListener('resize', refit);
+    if (window.ResizeObserver) new ResizeObserver(refit).observe(area);
+    window.addEventListener('load', refit);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(refit);
+    article.querySelectorAll('img').forEach(function (img) { img.addEventListener('load', refit); });
+  }
 
   /* ---------- キー・スワイプ・リンク ---------- */
   doc.addEventListener('keydown', function (e) {
     if (viewer && viewer.open) return;      // 拡大表示中は後ろのスライドを動かさない（Esc は dialog が閉じる）
     if (e.key === 'Escape') { closeDrawers(); return; }
-    if (mode !== 'slides' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!isSlides || e.metaKey || e.ctrlKey || e.altKey) return;
     var t = e.target;
     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     if (t && t.isContentEditable) return;
@@ -371,7 +358,7 @@
 
   var tx = null, ty = null;
   area.addEventListener('touchstart', function (e) {
-    if (mode !== 'slides' || e.touches.length !== 1 || e.target.closest('.table-wrap, pre')) { tx = null; return; }
+    if (!isSlides || e.touches.length !== 1 || e.target.closest('.table-wrap, pre')) { tx = null; return; }
     tx = e.touches[0].clientX; ty = e.touches[0].clientY;
   }, { passive: true });
   area.addEventListener('touchend', function (e) {
@@ -386,23 +373,24 @@
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a) return;
     closeDrawers();
-    if (mode !== 'slides') return;
+    if (!isSlides) return;
     var target = findTarget(a.getAttribute('href'));
-    if (!target) return;
+    if (target < 0) return;
     e.preventDefault();
-    show(target.index, { scrollTo: target.el });
+    show(target);
   });
+  // #id がある1枚の番号。無ければ -1
   function findTarget(hash) {
-    if (!hash || hash.length < 2) return null;
+    if (!hash || hash.length < 2) return -1;
     var t = doc.getElementById(decodeURIComponent(hash.slice(1)));
-    if (!t) return null;
-    for (var i = 0; i < slides.length; i++) if (slides[i].el.contains(t)) return { index: i, el: t };
-    return null;
+    if (!t) return -1;
+    for (var i = 0; i < slides.length; i++) if (slides[i].el.contains(t)) return i;
+    return -1;
   }
   window.addEventListener('hashchange', function () {
-    if (mode !== 'slides') return;
+    if (!isSlides) return;
     var t = findTarget(location.hash);
-    if (t) show(t.index, { scrollTo: t.el });
+    if (t >= 0) show(t);
   });
 
   /* ---------- スマホのドロワー ---------- */
@@ -451,6 +439,8 @@
     var ratio = rect.width ? rect.height / rect.width : 0.5;
     var width, copy;
     if (pic.tagName.toLowerCase() === 'img') {
+      // 枠に合わせて縮めた図は、見えている箱ではなく図そのものの縦横比を使う
+      if (pic.naturalWidth > 300) ratio = pic.naturalHeight / pic.naturalWidth;
       copy = el('img');
       copy.src = pic.currentSrc || pic.src;
       copy.alt = pic.alt;
@@ -501,14 +491,11 @@
   }
 
   /* ---------- 最初の表示 ---------- */
-  var q = safe(function () { return new URLSearchParams(location.search).get('layout'); });
-  var saved = safe(function () { return localStorage.getItem(storeKey); });
-  var first = (q === 'slides' || q === 'scroll') ? q
-    : (saved === 'slides' || saved === 'scroll') ? saved : defaultLayout;
-  var startTarget = location.hash ? findTarget(location.hash) : null;
-  mode = null;   // 初回は必ず描く
-  setMode(first, { init: true, slide: startTarget ? startTarget.index : 0, target: startTarget ? startTarget.el : null });
-  if (first === 'scroll' && location.hash) {
+  renderRight();
+  if (isSlides) {
+    fit();
+    show(Math.max(0, findTarget(location.hash)));
+  } else if (location.hash) {
     var t0 = doc.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (t0) t0.scrollIntoView();
   }

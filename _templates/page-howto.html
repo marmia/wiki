@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
-  設計・手順の型（type = howto）の雛形。コピーして <分野>/<ページ>/index.html にする。
+  設計・手順の型（type = howto）の、縦長の記事の雛形。コピーして <分野>/<ページ>/index.html にする。
+  スライドで作るときは、これではなく slides.html を使う（後からの変換はしない）。
   波括弧 { } の部分とコメントを書き換える。使わない部品は消してよい。節は足しても削ってもよい。
 
   節の並び（仕様 7）：概要 → 向く場面 → 全体の流れ（図）→ 各手順 → よくある失敗 → 出典 → 変更の履歴
-  1つの section が、縦長では1つの節、スライドでは1枚になる。1枚に入りきらない節はスライドの中でスクロールする。
-  なので、1つの節は「1つの話」にまとめ、長くなりすぎたら節を分ける。
+  1つの節は「1つの話」にまとめる。
 
   決まり
   - 左右の目次、パンくず、版の表示は wiki.js が作る。手で書かない
@@ -20,7 +20,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>{題名} | {分野名} | Wiki</title>
-<!-- 版の情報。wiki:layout は既定の見せ方（scroll = 縦長、slides = スライド）。読む人はボタンで切り替えられる -->
+<!-- 版の情報。wiki:layout は作った形（この雛形は縦長の scroll） -->
 <meta name="wiki:domain" content="{分野の id。例：ai}">
 <meta name="wiki:type" content="howto">
 <meta name="wiki:layout" content="scroll">
@@ -32,7 +32,7 @@
 <body>
 <article class="wk-article">
 
-<!-- 表紙。見出し（eyebrow）、h1、リード。スライドでは最初の1枚になる -->
+<!-- 表紙。見出し（eyebrow）、h1、リード -->
 <header id="cover">
   <p class="eyebrow">設計・手順 ／ {分野名}</p>
   <h1 id="title">{題名}</h1>

@@ -9,6 +9,7 @@
   color-scheme: light dark;
 
   --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --font-hand: "Klee One", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;   /* スライドの手書き風 */
   --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
 
   --bg: #f7f5f0;            /* ページの背景（少し温かい白） */
@@ -29,6 +30,11 @@
   --mine: #6b4fa3;          /* （私の考え）（紫） */
   --mine-soft: #eee8f8;
   --quote: #8a8f98;
+
+  --mk-ink: #2f3a45;        /* グラレコ風の線とマーカー3色。assets/sketch/sketch.mjs と合わせる */
+  --mk-yellow: #ffe27a;
+  --mk-mint: #a6e2cd;
+  --mk-coral: #ffb5a3;
 
   --shadow: 0 1px 2px rgba(40, 36, 20, .06), 0 6px 24px rgba(40, 36, 20, .07);
   --shadow-c: rgba(40, 36, 20, .16);
@@ -59,6 +65,11 @@
     --mine: #b9a3ec;
     --mine-soft: #2b2540;
     --quote: #6f7782;
+
+    --mk-ink: #e8ebee;
+    --mk-yellow: #6f5c14;
+    --mk-mint: #1f5c4a;
+    --mk-coral: #80392f;
 
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .35);
     --shadow-c: rgba(0, 0, 0, .5);
@@ -134,9 +145,6 @@ html.wk-slides, html.wk-slides body { height: 100%; overflow: hidden; }
 }
 .wk-btn:hover { border-color: var(--accent); }
 .wk-btn[disabled] { opacity: .4; cursor: default; }
-.wk-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); padding: 2px; }
-.wk-seg button { appearance: none; border: 0; background: none; cursor: pointer; padding: .25rem .8rem; min-height: 30px; border-radius: 999px; font-size: .85rem; color: var(--text-muted); }
-.wk-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .wk-menu-btn { display: none; }
 
 .wk-body {
@@ -281,55 +289,93 @@ ol.changelog b { margin-right: .6em; }
 ul.sources { padding-left: 1.2rem; }
 .foot { margin-top: 2rem; font-size: .85em; color: var(--text-muted); }
 
-/* ---------- 7 スライド ---------- */
+/* ---------- 7 スライド（<meta name="wiki:layout" content="slides"> のページ） ---------- */
 .wk-app.is-slides { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
 .wk-app.is-slides .wk-bar { position: relative; flex: 0 0 auto; }
 .wk-app.is-slides .wk-body { min-height: 0; overflow: hidden; }
 .wk-app.is-slides .wk-side { max-height: none; height: 100%; position: static; }
 .wk-app.is-slides .wk-main { padding: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-/* 画面の空きを測る枠。中の article（スライドの箱）を JS が 16:9 の大きさにし、そのすぐ下に操作を並べる */
+/* 画面の空きを測る枠。中の article（スライドの箱）を JS が大きさを決め、そのすぐ下に操作を並べる */
 .wk-app.is-slides .wk-stagearea { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 1rem; }
 .wk-app.is-slides .wk-article {
   position: relative; flex: 0 0 auto; max-width: none; margin: 0; padding: 0;
   overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--surface);
 }
 
-/* スライド 1 枚。デザイン上の大きさ（--dw × --dh）で組み、JS が縮めて箱に収める。
-   今の 1 枚以外は display:none なので、次の 1 枚は見えない */
+/* 1枚。決まったデザイン寸法（--dw × --dh、PC は 960 × 540）で組み、JS が --scale で箱に合わせる。
+   今の1枚以外は出さないので、次の1枚は見えない。中でスクロールはしない（はみ出しは JS が警告する） */
 .wk-app.is-slides .wk-slide { display: none; }
 .wk-app.is-slides .wk-slide.is-current {
-  display: block;
+  display: flex; flex-direction: column; gap: 18px;
   position: absolute; left: 0; top: 0;
-  width: var(--dw); height: var(--dh);
+  width: var(--dw, 960px); height: var(--dh, 540px);
   transform-origin: 0 0; transform: scale(var(--scale, 1));
-  margin: 0; padding: 1em 2.7em 2.4em;
-  overflow-y: auto; overscroll-behavior: contain;
-  font-size: var(--sfs, 20px); line-height: 1.8;
-  background:
-    linear-gradient(var(--surface) 30%, transparent) top / 100% 28px no-repeat local,
-    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 28px no-repeat local,
-    radial-gradient(farthest-side at 50% 0, var(--shadow-c), transparent) top / 100% 12px no-repeat scroll,
-    radial-gradient(farthest-side at 50% 100%, var(--shadow-c), transparent) bottom / 100% 12px no-repeat scroll;
-  background-color: var(--surface);
-  scrollbar-width: thin;
+  margin: 0; padding: 24px 48px 28px; overflow: hidden;
+  font-family: var(--font-hand); font-size: 24px; line-height: 1.6;
 }
-.wk-app.is-slides .wk-slide > :last-child { margin-bottom: 0; }
-.wk-app.is-slides .wk-slide h2 { font-size: 1.6em; margin-bottom: 1.4rem; }
-.wk-app.is-slides .wk-slide h3 { font-size: 1.2em; margin-top: 1.6rem; }
-.wk-app.is-slides .wk-slide p, .wk-app.is-slides .wk-slide li { max-width: 52em; }
-.wk-app.is-slides .wk-slide figure.figure { border: 0; padding: 0; margin: 1rem 0; background: none; }
-.wk-app.is-slides .wk-slide table { font-size: .92em; }
-/* 表紙 */
-.wk-app.is-slides .wk-head.is-current { padding-left: 3.4em; padding-right: 3.4em; }
-.wk-app.is-slides .wk-head h1 { font-size: 2.4em; }
-.wk-app.is-slides .wk-head .lead { font-size: 1.15em; max-width: 34em; }
+.wk-app.is-slides .wk-slide > * { margin: 0; }
+.wk-app.is-slides .wk-slide p, .wk-app.is-slides .wk-slide li { margin: 0; text-wrap: pretty; }
+.wk-app.is-slides .wk-slide h1, .wk-app.is-slides .wk-slide h2, .wk-app.is-slides .wk-slide h3 { font-weight: 600; word-break: auto-phrase; text-wrap: balance; }
+.wk-app.is-slides .wk-slide h2 { align-self: flex-start; margin: 0; padding: 0 8px; border: 0; font-size: 40px; line-height: 1.35; background: linear-gradient(transparent 64%, var(--mk-yellow) 64% 94%, transparent 94%); }
+.wk-app.is-slides .wk-slide mark { color: inherit; padding: 0 .1em; background: linear-gradient(transparent 62%, var(--mk-yellow) 62% 96%, transparent 96%); }
 
-.wk-app.is-slides .wk-article.is-narrow .wk-slide.is-current { padding: .8em 1.4em 1.6em; }
-.wk-app.is-slides .wk-article.is-narrow .wk-head.is-current { padding-left: 1.4em; padding-right: 1.4em; }
-.wk-app.is-slides .wk-article.is-narrow .wk-head h1 { font-size: 1.5em; word-break: auto-phrase; }
-.wk-app.is-slides .wk-article.is-narrow .wk-head .lead { font-size: 1em; }
-.wk-app.is-slides .wk-article.is-narrow .wk-slide h2 { font-size: 1.35em; margin-bottom: .9rem; }
-.wk-app.is-slides .wk-article.is-narrow .wk-slide h3 { font-size: 1.1em; }
+/* 図：残りの高さいっぱいに、全体が入る大きさで出す。説明文は読み上げ用に残して画面には出さない */
+.wk-app.is-slides .wk-slide figure.figure { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
+.wk-app.is-slides .wk-slide figure.figure picture { display: block; position: absolute; inset: 0; }
+.wk-app.is-slides .wk-slide figure.figure img { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; object-fit: contain; }
+.wk-app.is-slides .wk-slide figure.figure figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wk-app.is-slides .wk-slide figure.figure:has(.wk-zoomable)::after { content: "⤢ 拡大"; position: absolute; right: 0; bottom: 0; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-muted); font-family: var(--font-body); font-size: 12px; pointer-events: none; }
+
+/* 手書き風の囲み */
+.wk-app.is-slides .sketch-frame, .wk-app.is-slides .s-compare .col { border: 3px solid var(--mk-ink); border-radius: 250px 14px 220px 14px / 14px 220px 14px 250px; }
+
+/* 型1：表紙（s-cover）。左に題名とリード、右に図 */
+.wk-app.is-slides .s-cover.is-current { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 28px; row-gap: 16px; }
+.wk-app.is-slides .s-cover > .eyebrow { grid-area: 2 / 1; font-size: 20px; }
+.wk-app.is-slides .s-cover > h1 { grid-area: 3 / 1; font-size: 52px; line-height: 1.35; }
+.wk-app.is-slides .s-cover > .lead { grid-area: 4 / 1; font-size: 24px; line-height: 1.7; font-weight: 400; }
+.wk-app.is-slides .s-cover > figure.figure { grid-area: 1 / 2 / -1 / 3; }
+
+/* 型2：大きな図1つ＋短い一言（s-figure） */
+.wk-app.is-slides .wk-slide .say { word-break: auto-phrase; text-wrap: balance; }
+.wk-app.is-slides .s-figure > .say { align-self: center; text-align: center; font-size: 30px; font-weight: 600; }
+
+/* 型3：図と箇条書き3つの左右並び（s-split） */
+.wk-app.is-slides .s-split.is-current { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 36px; }
+.wk-app.is-slides .s-split > h2 { grid-column: 1 / -1; justify-self: start; }
+.wk-app.is-slides .wk-slide ul.points { list-style: none; padding: 0; align-self: center; counter-reset: point; display: grid; gap: 28px; }
+.wk-app.is-slides .wk-slide ul.points li { counter-increment: point; position: relative; padding-left: 62px; font-size: 23px; line-height: 1.5; }
+.wk-app.is-slides .wk-slide ul.points li::before { content: counter(point); position: absolute; left: 0; top: 4px; width: 44px; height: 44px; display: grid; place-items: center; border: 3px solid var(--mk-ink); border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%; background: var(--mk-yellow); font-weight: 600; line-height: 1; }
+.wk-app.is-slides .wk-slide ul.points b { display: block; font-size: 28px; font-weight: 600; }
+
+/* 型4：キーメッセージだけ（s-message）。大きな文字を1〜2行 */
+.wk-app.is-slides .s-message > .message { margin: auto 0 0; text-align: center; font-size: 58px; line-height: 1.7; font-weight: 600; word-break: auto-phrase; text-wrap: balance; }
+.wk-app.is-slides .s-message > .sub { margin: 0 0 auto; text-align: center; font-size: 26px; color: var(--text-muted); }
+
+/* 型5：比較（s-compare）。.cols の中に .col を2〜3つ */
+.wk-app.is-slides .s-compare > .cols { flex: 1 1 0; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px; }
+.wk-app.is-slides .s-compare .col { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 28px; min-height: 0; }
+.wk-app.is-slides .s-compare .col h3 { align-self: center; margin: 0; padding: 0 12px; font-size: 32px; line-height: 1.4; background: linear-gradient(transparent 55%, var(--mk-mint) 55% 95%, transparent 95%); }
+.wk-app.is-slides .s-compare .col:nth-child(2) h3 { background-image: linear-gradient(transparent 55%, var(--mk-coral) 55% 95%, transparent 95%); }
+.wk-app.is-slides .s-compare .col:nth-child(3) h3 { background-image: linear-gradient(transparent 55%, var(--mk-yellow) 55% 95%, transparent 95%); }
+.wk-app.is-slides .s-compare .col .big { text-align: center; font-size: 56px; line-height: 1.2; font-weight: 600; }
+.wk-app.is-slides .s-compare .col ul { padding-left: 1.2em; font-size: 24px; }
+.wk-app.is-slides .s-compare > .say { align-self: center; font-size: 26px; }
+
+/* 型6：まとめ（s-summary）。左に3つの要点、右に図、下に次の一歩 */
+.wk-app.is-slides .s-summary.is-current { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 32px; }
+.wk-app.is-slides .s-summary > h2 { grid-column: 1 / -1; justify-self: start; }
+.wk-app.is-slides .wk-slide ul.recap { grid-area: 2 / 1; align-self: center; list-style: none; padding: 0; display: grid; gap: 22px; }
+.wk-app.is-slides .wk-slide ul.recap li { position: relative; padding-left: 48px; font-size: 27px; line-height: 1.5; }
+.wk-app.is-slides .wk-slide ul.recap li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border: 3px solid var(--mk-ink); border-radius: 8px 12px 7px 11px; background: var(--mk-mint); font-size: 22px; line-height: 1; }
+.wk-app.is-slides .s-summary > figure.figure { grid-area: 2 / 2; }
+.wk-app.is-slides .s-summary > .say { grid-area: 3 / 1 / 4 / -1; justify-self: center; padding: 6px 28px; font-size: 26px; font-weight: 600; }
+
+/* 出典と変更の履歴（s-note）。文章だけの1枚 */
+.wk-app.is-slides .s-note ul, .wk-app.is-slides .s-note ol { font-size: 23px; }
+.wk-app.is-slides .s-note ul { padding-left: 1.2em; }
+.wk-app.is-slides .s-note li { margin: 0 0 8px; }
+.wk-app.is-slides .s-note p { font-size: 23px; }
 
 .wk-slidenav {
   flex: 0 0 auto; display: none; align-items: center; justify-content: center; gap: .9rem;
@@ -339,8 +385,10 @@ ul.sources { padding-left: 1.2rem; }
 .wk-slidenav .count { min-width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* ---------- 8 画面の幅ごとの調整 ---------- */
-/* PC：スライドは中央ではなく、ヘッダーのすぐ下に寄せる */
+/* PC：スライドは中央ではなく、ヘッダーのすぐ下に寄せる。左右の目次は少し狭くして、1枚を大きくする */
 @media (min-width: 1101px) {
+  .wk-app.is-slides .wk-body { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 14rem); }
+  .wk-app.is-slides.no-left .wk-body { grid-template-columns: 0 minmax(0, 1fr) minmax(0, 14rem); }
   .wk-app.is-slides .wk-stagearea { justify-content: flex-start; padding-top: .6rem; }
 }
 @media (max-width: 1100px) {
@@ -367,7 +415,7 @@ ul.sources { padding-left: 1.2rem; }
   body { font-size: 1rem; line-height: 1.85; }
   .wk-bar { padding: .35rem .6rem; gap: .35rem .5rem; }
   .wk-crumbs { order: 5; flex: 1 1 100%; font-size: .8rem; }
-  .wk-btn, .wk-seg button { padding-left: .65rem; padding-right: .65rem; }
+  .wk-btn { padding-left: .65rem; padding-right: .65rem; }
   .wk-main { padding: 0 1rem; }
   .wk-article { padding-top: 1.5rem; }
   .wk-article h1 { font-size: 1.6em; }
@@ -378,9 +426,31 @@ ul.sources { padding-left: 1.2rem; }
   th, td { padding: .5rem .7rem; }
   table.decision td:first-child { width: auto; min-width: 9rem; }
   .wk-app.is-slides .wk-stagearea { padding: .6rem; }
-  /* スライドは縦長の枠。図は横スクロールにせず、枠の幅に合わせて全体を見せる */
-  .wk-app.is-slides .wk-slide figure.figure { overflow: visible; }
-  .wk-app.is-slides .wk-slide figure.figure img, .wk-app.is-slides .wk-slide figure.figure svg { min-width: 0; }
+
+  /* スマホのスライド：縦長の1枚（デザイン寸法は少なくとも 370 × 600）。左右並びは上下にする */
+  .wk-app.is-slides .wk-slide.is-current { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; font-size: 18px; }
+  .wk-app.is-slides .wk-slide h2 { font-size: 28px; }
+  .wk-app.is-slides .s-cover > .eyebrow { font-size: 15px; }
+  .wk-app.is-slides .s-cover > h1 { font-size: 34px; }
+  .wk-app.is-slides .s-cover > .lead { font-size: 18px; }
+  .wk-app.is-slides .s-figure > .say { font-size: 22px; }
+  .wk-app.is-slides .wk-slide ul.points { align-self: stretch; gap: 12px; }
+  .wk-app.is-slides .wk-slide ul.points li { padding-left: 48px; font-size: 16px; }
+  .wk-app.is-slides .wk-slide ul.points li::before { width: 34px; height: 34px; font-size: 17px; }
+  .wk-app.is-slides .wk-slide ul.points b { font-size: 21px; }
+  .wk-app.is-slides .s-message > .message { font-size: 38px; }
+  .wk-app.is-slides .s-message > .sub { font-size: 19px; }
+  .wk-app.is-slides .s-compare > .cols { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: minmax(0, 1fr); gap: 14px; }
+  .wk-app.is-slides .s-compare .col { justify-content: center; gap: 4px; padding: 10px 18px; }
+  .wk-app.is-slides .s-compare .col h3 { font-size: 23px; }
+  .wk-app.is-slides .s-compare .col .big { font-size: 34px; }
+  .wk-app.is-slides .s-compare .col ul { font-size: 17px; line-height: 1.5; }
+  .wk-app.is-slides .s-compare > .say { font-size: 18px; }
+  .wk-app.is-slides .wk-slide ul.recap { align-self: stretch; gap: 10px; }
+  .wk-app.is-slides .wk-slide ul.recap li { padding-left: 38px; font-size: 19px; }
+  .wk-app.is-slides .wk-slide ul.recap li::before { width: 26px; height: 26px; font-size: 17px; }
+  .wk-app.is-slides .s-summary > .say { align-self: center; padding: 4px 16px; font-size: 18px; text-align: center; }
+  .wk-app.is-slides .s-note ul, .wk-app.is-slides .s-note ol, .wk-app.is-slides .s-note p { font-size: 17px; }
 }
 
 @media print {
